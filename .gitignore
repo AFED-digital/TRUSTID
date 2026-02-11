@@ -1,0 +1,56 @@
+# Android
+*.iml
+.gradle
+/local.properties
+/.idea
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+*.apk
+*.ap_
+*.dex
+*.class
+bin/
+gen/
+out/
+
+# Gradle
+.gradle/
+build/
+
+# Local configuration
+local.properties
+
+# IntelliJ
+*.iws
+*.ipr
+.idea/
+*.iml
+
+# Android Studio
+.navigation/
+captures/
+output.json
+
+# Keystore files
+*.jks
+*.keystore
+
+# External native build folder
+.externalNativeBuild
+
+# NDK
+obj/
+
+# OS-specific
+.DS_Store
+Thumbs.db
+
+# ML Models (use Git LFS for large files)
+# *.tflite
+
+# Secrets
+secrets.properties
+apikey.properties
