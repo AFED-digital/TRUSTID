@@ -364,54 +364,6 @@ fun ScanScreen(
                 }
             }
 
-            Spacer(modifier = Modifier.height(32.dp))
-
-            // ── Bottom Controls ───────────────────────────────────────
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(bottom = 32.dp),
-                horizontalArrangement = Arrangement.SpaceEvenly,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                IconButton(
-                    onClick = { /* Gallery */ },
-                    modifier = Modifier
-                        .size(48.dp)
-                        .background(Color(0xFF2C2C2C), CircleShape)
-                ) {
-                    Icon(Icons.AutoMirrored.Filled.List, contentDescription = "Logs", tint = Color.White)
-                }
-
-                Box(contentAlignment = Alignment.Center, modifier = Modifier.size(80.dp)) {
-                    Canvas(modifier = Modifier.fillMaxSize()) {
-                        drawCircle(color = accentBlue.copy(alpha = 0.3f))
-                    }
-                    Button(
-                        onClick = { /* Manual capture */ },
-                        shape = CircleShape,
-                        colors = ButtonDefaults.buttonColors(containerColor = accentBlue),
-                        modifier = Modifier.size(64.dp),
-                        contentPadding = PaddingValues(0.dp)
-                    ) {
-                        Icon(
-                            Icons.Default.Face,
-                            contentDescription = "Capture",
-                            tint = Color.White,
-                            modifier = Modifier.size(32.dp)
-                        )
-                    }
-                }
-
-                IconButton(
-                    onClick = { /* Flash */ },
-                    modifier = Modifier
-                        .size(48.dp)
-                        .background(Color(0xFF2C2C2C), CircleShape)
-                ) {
-                    Icon(Icons.Default.Star, contentDescription = "Flash", tint = Color.White)
-                }
-            }
         }
     }
 }
