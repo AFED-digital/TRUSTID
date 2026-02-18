@@ -5,11 +5,12 @@ plugins {
 
 android {
     namespace = "com.afeddigital.trustid.ml"
-    compileSdk = libs.versions.compileSdk.get().toInt()
+    compileSdk = 36
 
     defaultConfig {
-        minSdk = libs.versions.minSdk.get().toInt()
+        minSdk = 23
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        consumerProguardFiles("proguard-rules.pro")
     }
 
     compileOptions {
@@ -20,24 +21,35 @@ android {
     kotlinOptions {
         jvmTarget = "17"
     }
+    buildTypes {
+        release {
+            isMinifyEnabled = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
+        }
+    }
+
 }
 
 dependencies {
     implementation(project(":trustid-sdk-core"))
-    
+
     implementation(libs.kotlin.stdlib)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.androidx.core.ktx)
-    
+
     implementation(libs.tensorflow.lite)
     implementation(libs.tensorflow.lite.gpu)
     implementation(libs.tensorflow.lite.support)
-    
     implementation(libs.mlkit.text.recognition)
     implementation(libs.mlkit.face.detection)
-    
+
     implementation(libs.timber)
 
     testImplementation(libs.junit)
     testImplementation(libs.mockk)
+    // Note: kotlinx-coroutines-play-services wasn't in catalog, adding it or keeping hardcoded if strict
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.7.3")
 }

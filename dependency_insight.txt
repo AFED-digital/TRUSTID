@@ -1,0 +1,1479 @@
+
+> Task :sample-app:dependencyInsight
+org.jetbrains.kotlin:kotlin-stdlib:2.1.20
+  Variant jvmApiElements:
+    | Attribute Name                                  | Provided     | Requested  |
+    |-------------------------------------------------|--------------|------------|
+    | org.gradle.libraryelements                      | jar          |            |
+    | org.gradle.status                               | release      |            |
+    | org.gradle.category                             | library      | library    |
+    | org.gradle.jvm.environment                      | standard-jvm | android    |
+    | org.gradle.usage                                | java-api     | java-api   |
+    | org.jetbrains.kotlin.platform.type              | jvm          | androidJvm |
+    | com.android.build.api.attributes.AgpVersionAttr |              | 8.2.2      |
+    | com.android.build.api.attributes.BuildTypeAttr  |              | debug      |
+   Selection reasons:
+      - By constraint: debugRuntimeClasspath uses version 2.1.20
+      - By ancestor
+      - By conflict resolution: between versions 2.1.20 and 1.9.22
+
+org.jetbrains.kotlin:kotlin-stdlib:{strictly 2.1.20} -> 2.1.20
+\--- debugCompileClasspath
+
+org.jetbrains.kotlin:kotlin-stdlib:2.1.20
++--- androidx.room:room-common-jvm:2.8.4
+|    +--- debugCompileClasspath (requested androidx.room:room-common-jvm:{strictly 2.8.4})
+|    \--- androidx.room:room-common:2.8.4
+|         +--- debugCompileClasspath (requested androidx.room:room-common:{strictly 2.8.4})
+|         \--- androidx.room:room-runtime-android:2.8.4
+|              \--- debugCompileClasspath
+\--- androidx.room:room-runtime-android:2.8.4 (*)
+
+org.jetbrains.kotlin:kotlin-stdlib -> 2.1.20
++--- androidx.annotation:annotation-experimental:1.5.0
+|    +--- debugCompileClasspath (requested androidx.annotation:annotation-experimental:{strictly 1.5.0})
+|    +--- androidx.compose.material3:material3-android:1.2.0 (requested androidx.annotation:annotation-experimental:1.4.0)
+|    |    +--- debugCompileClasspath (requested androidx.compose.material3:material3-android:{strictly 1.2.0})
+|    |    +--- androidx.compose:compose-bom:2024.02.00
+|    |    |    \--- debugCompileClasspath
+|    |    \--- androidx.compose.material3:material3:1.2.0
+|    |         +--- debugCompileClasspath (requested androidx.compose.material3:material3)
+|    |         \--- androidx.compose:compose-bom:2024.02.00 (*)
+|    +--- androidx.camera:camera-core:1.3.1 (requested androidx.annotation:annotation-experimental:1.1.0)
+|    |    +--- debugCompileClasspath (requested androidx.camera:camera-core:{strictly 1.3.1})
+|    |    +--- project :trustid-sdk-camera
+|    |    |    \--- project :trustid-sdk
+|    |    |         \--- debugCompileClasspath
+|    |    +--- androidx.camera:camera-video:1.3.1
+|    |    |    +--- debugCompileClasspath (requested androidx.camera:camera-video:{strictly 1.3.1})
+|    |    |    +--- androidx.camera:camera-view:1.3.1
+|    |    |    |    +--- debugCompileClasspath (requested androidx.camera:camera-view:{strictly 1.3.1})
+|    |    |    |    +--- project :trustid-sdk-camera (*)
+|    |    |    |    +--- androidx.camera:camera-video:1.3.1 (*)
+|    |    |    |    +--- androidx.camera:camera-lifecycle:1.3.1
+|    |    |    |    |    +--- debugCompileClasspath (requested androidx.camera:camera-lifecycle:{strictly 1.3.1})
+|    |    |    |    |    +--- project :trustid-sdk-camera (*)
+|    |    |    |    |    +--- androidx.camera:camera-video:1.3.1 (*)
+|    |    |    |    |    +--- androidx.camera:camera-view:1.3.1 (*)
+|    |    |    |    |    +--- androidx.camera:camera-camera2:1.3.1
+|    |    |    |    |    |    +--- debugCompileClasspath (requested androidx.camera:camera-camera2:{strictly 1.3.1})
+|    |    |    |    |    |    +--- project :trustid-sdk-camera (*)
+|    |    |    |    |    |    +--- androidx.camera:camera-video:1.3.1 (*)
+|    |    |    |    |    |    +--- androidx.camera:camera-view:1.3.1 (*)
+|    |    |    |    |    |    +--- androidx.camera:camera-lifecycle:1.3.1 (*)
+|    |    |    |    |    |    \--- androidx.camera:camera-core:1.3.1 (*)
+|    |    |    |    |    \--- androidx.camera:camera-core:1.3.1 (*)
+|    |    |    |    +--- androidx.camera:camera-camera2:1.3.1 (*)
+|    |    |    |    \--- androidx.camera:camera-core:1.3.1 (*)
+|    |    |    +--- androidx.camera:camera-lifecycle:1.3.1 (*)
+|    |    |    +--- androidx.camera:camera-camera2:1.3.1 (*)
+|    |    |    \--- androidx.camera:camera-core:1.3.1 (*)
+|    |    +--- androidx.camera:camera-view:1.3.1 (*)
+|    |    +--- androidx.camera:camera-lifecycle:1.3.1 (*)
+|    |    \--- androidx.camera:camera-camera2:1.3.1 (*)
+|    \--- androidx.core:core:1.12.0 (requested androidx.annotation:annotation-experimental:1.3.0)
+|         +--- debugCompileClasspath (requested androidx.core:core:{strictly 1.12.0})
+|         +--- androidx.activity:activity:1.8.2 (requested androidx.core:core:1.8.0)
+|         |    +--- debugCompileClasspath (requested androidx.activity:activity:{strictly 1.8.2})
+|         |    +--- androidx.activity:activity-ktx:1.8.2
+|         |    |    +--- debugCompileClasspath (requested androidx.activity:activity-ktx:{strictly 1.8.2})
+|         |    |    +--- androidx.activity:activity:1.8.2 (*)
+|         |    |    \--- androidx.activity:activity-compose:1.8.2
+|         |    |         +--- debugCompileClasspath
+|         |    |         +--- androidx.activity:activity:1.8.2 (*)
+|         |    |         \--- androidx.activity:activity-ktx:1.8.2 (*)
+|         |    \--- androidx.activity:activity-compose:1.8.2 (*)
+|         +--- androidx.camera:camera-core:1.3.1 (requested androidx.core:core:1.1.0) (*)
+|         \--- androidx.core:core-ktx:1.12.0
+|              +--- debugCompileClasspath
+|              +--- androidx.activity:activity-ktx:1.8.2 (requested androidx.core:core-ktx:1.9.0) (*)
+|              \--- androidx.lifecycle:lifecycle-viewmodel-savedstate:2.7.0 (requested androidx.core:core-ktx:1.2.0)
+|                   +--- debugCompileClasspath (requested androidx.lifecycle:lifecycle-viewmodel-savedstate:{strictly 2.7.0})
+|                   +--- androidx.activity:activity:1.8.2 (requested androidx.lifecycle:lifecycle-viewmodel-savedstate:2.6.1) (*)
+|                   +--- androidx.lifecycle:lifecycle-livedata-core-ktx:2.7.0
+|                   |    +--- debugCompileClasspath (requested androidx.lifecycle:lifecycle-livedata-core-ktx:{strictly 2.7.0})
+|                   |    +--- androidx.lifecycle:lifecycle-livedata-core:2.7.0
+|                   |    |    +--- debugCompileClasspath (requested androidx.lifecycle:lifecycle-livedata-core:{strictly 2.7.0})
+|                   |    |    +--- androidx.lifecycle:lifecycle-livedata-core-ktx:2.7.0 (*)
+|                   |    |    +--- androidx.lifecycle:lifecycle-livedata:2.7.0
+|                   |    |    |    +--- debugCompileClasspath (requested androidx.lifecycle:lifecycle-livedata:{strictly 2.7.0})
+|                   |    |    |    +--- androidx.camera:camera-core:1.3.1 (requested androidx.lifecycle:lifecycle-livedata:2.1.0) (*)
+|                   |    |    |    +--- androidx.lifecycle:lifecycle-livedata-core-ktx:2.7.0 (*)
+|                   |    |    |    +--- androidx.lifecycle:lifecycle-livedata-core:2.7.0 (*)
+|                   |    |    |    +--- androidx.lifecycle:lifecycle-viewmodel-ktx:2.7.0
+|                   |    |    |    |    +--- debugCompileClasspath (requested androidx.lifecycle:lifecycle-viewmodel-ktx:{strictly 2.7.0})
+|                   |    |    |    |    +--- androidx.activity:activity-ktx:1.8.2 (requested androidx.lifecycle:lifecycle-viewmodel-ktx:2.6.1) (*)
+|                   |    |    |    |    +--- androidx.lifecycle:lifecycle-livedata-core-ktx:2.7.0 (*)
+|                   |    |    |    |    +--- androidx.lifecycle:lifecycle-livedata-core:2.7.0 (*)
+|                   |    |    |    |    +--- androidx.lifecycle:lifecycle-livedata:2.7.0 (*)
+|                   |    |    |    |    +--- androidx.lifecycle:lifecycle-viewmodel:2.7.0
+|                   |    |    |    |    |    +--- debugCompileClasspath (requested androidx.lifecycle:lifecycle-viewmodel:{strictly 2.7.0})
+|                   |    |    |    |    |    +--- androidx.activity:activity:1.8.2 (requested androidx.lifecycle:lifecycle-viewmodel:2.6.1) (*)
+|                   |    |    |    |    |    +--- androidx.activity:activity-compose:1.8.2 (requested androidx.lifecycle:lifecycle-viewmodel:2.6.1) (*)
+|                   |    |    |    |    |    +--- androidx.lifecycle:lifecycle-livedata-core-ktx:2.7.0 (*)
+|                   |    |    |    |    |    +--- androidx.lifecycle:lifecycle-livedata-core:2.7.0 (*)
+|                   |    |    |    |    |    +--- androidx.lifecycle:lifecycle-livedata:2.7.0 (*)
+|                   |    |    |    |    |    +--- androidx.lifecycle:lifecycle-viewmodel-ktx:2.7.0 (*)
+|                   |    |    |    |    |    +--- androidx.lifecycle:lifecycle-runtime-ktx:2.7.0
+|                   |    |    |    |    |    |    +--- debugCompileClasspath
+|                   |    |    |    |    |    |    +--- androidx.activity:activity-ktx:1.8.2 (requested androidx.lifecycle:lifecycle-runtime-ktx:2.6.1) (*)
+|                   |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-livedata-core-ktx:2.7.0 (*)
+|                   |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-livedata-core:2.7.0 (*)
+|                   |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-livedata:2.7.0 (*)
+|                   |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-viewmodel-ktx:2.7.0 (*)
+|                   |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-viewmodel:2.7.0 (*)
+|                   |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-runtime:2.7.0
+|                   |    |    |    |    |    |    |    +--- debugCompileClasspath (requested androidx.lifecycle:lifecycle-runtime:{strictly 2.7.0})
+|                   |    |    |    |    |    |    |    +--- androidx.activity:activity:1.8.2 (requested androidx.lifecycle:lifecycle-runtime:2.6.1) (*)
+|                   |    |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-livedata-core-ktx:2.7.0 (*)
+|                   |    |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-livedata-core:2.7.0 (*)
+|                   |    |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-livedata:2.7.0 (*)
+|                   |    |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-viewmodel-ktx:2.7.0 (*)
+|                   |    |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-viewmodel:2.7.0 (*)
+|                   |    |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-runtime-ktx:2.7.0 (*)
+|                   |    |    |    |    |    |    |    +--- androidx.core:core:1.12.0 (requested androidx.lifecycle:lifecycle-runtime:2.3.1) (*)
+|                   |    |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-common:2.7.0
+|                   |    |    |    |    |    |    |    |    +--- debugCompileClasspath (requested androidx.lifecycle:lifecycle-common:{strictly 2.7.0})
+|                   |    |    |    |    |    |    |    |    +--- androidx.camera:camera-view:1.3.1 (requested androidx.lifecycle:lifecycle-common:2.0.0) (*)
+|                   |    |    |    |    |    |    |    |    +--- androidx.camera:camera-lifecycle:1.3.1 (requested androidx.lifecycle:lifecycle-common:2.1.0) (*)
+|                   |    |    |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-livedata-core-ktx:2.7.0 (*)
+|                   |    |    |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-livedata-core:2.7.0 (*)
+|                   |    |    |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-livedata:2.7.0 (*)
+|                   |    |    |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-viewmodel-ktx:2.7.0 (*)
+|                   |    |    |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-viewmodel:2.7.0 (*)
+|                   |    |    |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-runtime-ktx:2.7.0 (*)
+|                   |    |    |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-runtime:2.7.0 (*)
+|                   |    |    |    |    |    |    |    |    \--- androidx.lifecycle:lifecycle-viewmodel-savedstate:2.7.0 (*)
+|                   |    |    |    |    |    |    |    \--- androidx.lifecycle:lifecycle-viewmodel-savedstate:2.7.0 (*)
+|                   |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-common:2.7.0 (*)
+|                   |    |    |    |    |    |    \--- androidx.lifecycle:lifecycle-viewmodel-savedstate:2.7.0 (*)
+|                   |    |    |    |    |    +--- androidx.lifecycle:lifecycle-runtime:2.7.0 (*)
+|                   |    |    |    |    |    +--- androidx.lifecycle:lifecycle-common:2.7.0 (*)
+|                   |    |    |    |    |    \--- androidx.lifecycle:lifecycle-viewmodel-savedstate:2.7.0 (*)
+|                   |    |    |    |    +--- androidx.lifecycle:lifecycle-runtime-ktx:2.7.0 (*)
+|                   |    |    |    |    +--- androidx.lifecycle:lifecycle-runtime:2.7.0 (*)
+|                   |    |    |    |    +--- androidx.lifecycle:lifecycle-common:2.7.0 (*)
+|                   |    |    |    |    \--- androidx.lifecycle:lifecycle-viewmodel-savedstate:2.7.0 (*)
+|                   |    |    |    +--- androidx.lifecycle:lifecycle-viewmodel:2.7.0 (*)
+|                   |    |    |    +--- androidx.lifecycle:lifecycle-runtime-ktx:2.7.0 (*)
+|                   |    |    |    +--- androidx.lifecycle:lifecycle-runtime:2.7.0 (*)
+|                   |    |    |    +--- androidx.lifecycle:lifecycle-common:2.7.0 (*)
+|                   |    |    |    \--- androidx.lifecycle:lifecycle-viewmodel-savedstate:2.7.0 (*)
+|                   |    |    +--- androidx.lifecycle:lifecycle-viewmodel-ktx:2.7.0 (*)
+|                   |    |    +--- androidx.lifecycle:lifecycle-viewmodel:2.7.0 (*)
+|                   |    |    +--- androidx.lifecycle:lifecycle-runtime-ktx:2.7.0 (*)
+|                   |    |    +--- androidx.lifecycle:lifecycle-runtime:2.7.0 (*)
+|                   |    |    +--- androidx.lifecycle:lifecycle-common:2.7.0 (*)
+|                   |    |    \--- androidx.lifecycle:lifecycle-viewmodel-savedstate:2.7.0 (*)
+|                   |    +--- androidx.lifecycle:lifecycle-livedata:2.7.0 (*)
+|                   |    +--- androidx.lifecycle:lifecycle-viewmodel-ktx:2.7.0 (*)
+|                   |    +--- androidx.lifecycle:lifecycle-viewmodel:2.7.0 (*)
+|                   |    +--- androidx.lifecycle:lifecycle-runtime-ktx:2.7.0 (*)
+|                   |    +--- androidx.lifecycle:lifecycle-runtime:2.7.0 (*)
+|                   |    +--- androidx.lifecycle:lifecycle-common:2.7.0 (*)
+|                   |    \--- androidx.lifecycle:lifecycle-viewmodel-savedstate:2.7.0 (*)
+|                   +--- androidx.lifecycle:lifecycle-livedata-core:2.7.0 (*)
+|                   +--- androidx.lifecycle:lifecycle-livedata:2.7.0 (*)
+|                   +--- androidx.lifecycle:lifecycle-viewmodel-ktx:2.7.0 (*)
+|                   +--- androidx.lifecycle:lifecycle-viewmodel:2.7.0 (*)
+|                   +--- androidx.lifecycle:lifecycle-runtime-ktx:2.7.0 (*)
+|                   +--- androidx.lifecycle:lifecycle-runtime:2.7.0 (*)
+|                   \--- androidx.lifecycle:lifecycle-common:2.7.0 (*)
++--- androidx.collection:collection-jvm:1.5.0
+|    +--- debugCompileClasspath (requested androidx.collection:collection-jvm:{strictly 1.5.0})
+|    \--- androidx.collection:collection:1.5.0
+|         +--- debugCompileClasspath (requested androidx.collection:collection:{strictly 1.5.0})
+|         +--- androidx.compose.foundation:foundation-android:1.6.1 (requested androidx.collection:collection:1.4.0)
+|         |    +--- debugCompileClasspath (requested androidx.compose.foundation:foundation-android:{strictly 1.6.1})
+|         |    +--- androidx.compose:compose-bom:2024.02.00 (*)
+|         |    \--- androidx.compose.foundation:foundation:1.6.1
+|         |         +--- debugCompileClasspath (requested androidx.compose.foundation:foundation:{strictly 1.6.1})
+|         |         +--- androidx.compose:compose-bom:2024.02.00 (*)
+|         |         +--- androidx.compose.material3:material3-android:1.2.0 (requested androidx.compose.foundation:foundation:1.6.0) (*)
+|         |         +--- androidx.compose.foundation:foundation-layout-android:1.6.1
+|         |         |    +--- debugCompileClasspath (requested androidx.compose.foundation:foundation-layout-android:{strictly 1.6.1})
+|         |         |    +--- androidx.compose:compose-bom:2024.02.00 (*)
+|         |         |    \--- androidx.compose.foundation:foundation-layout:1.6.1
+|         |         |         +--- debugCompileClasspath (requested androidx.compose.foundation:foundation-layout:{strictly 1.6.1})
+|         |         |         +--- androidx.compose:compose-bom:2024.02.00 (*)
+|         |         |         +--- androidx.compose.material3:material3-android:1.2.0 (requested androidx.compose.foundation:foundation-layout:1.6.0) (*)
+|         |         |         +--- androidx.compose.foundation:foundation-android:1.6.1 (*)
+|         |         |         \--- androidx.compose.animation:animation-android:1.6.1
+|         |         |              +--- debugCompileClasspath (requested androidx.compose.animation:animation-android:{strictly 1.6.1})
+|         |         |              +--- androidx.compose:compose-bom:2024.02.00 (*)
+|         |         |              \--- androidx.compose.animation:animation:1.6.1
+|         |         |                   +--- debugCompileClasspath (requested androidx.compose.animation:animation:{strictly 1.6.1})
+|         |         |                   +--- androidx.compose:compose-bom:2024.02.00 (*)
+|         |         |                   +--- androidx.compose.foundation:foundation-android:1.6.1 (*)
+|         |         |                   \--- androidx.compose.animation:animation-core-android:1.6.1
+|         |         |                        +--- debugCompileClasspath (requested androidx.compose.animation:animation-core-android:{strictly 1.6.1})
+|         |         |                        +--- androidx.compose:compose-bom:2024.02.00 (*)
+|         |         |                        \--- androidx.compose.animation:animation-core:1.6.1
+|         |         |                             +--- debugCompileClasspath (requested androidx.compose.animation:animation-core:{strictly 1.6.1})
+|         |         |                             +--- androidx.compose:compose-bom:2024.02.00 (*)
+|         |         |                             \--- androidx.compose.animation:animation-android:1.6.1 (*)
+|         |         \--- androidx.compose.material:material-ripple-android:1.6.1
+|         |              +--- debugCompileClasspath (requested androidx.compose.material:material-ripple-android:{strictly 1.6.1})
+|         |              +--- androidx.compose:compose-bom:2024.02.00 (*)
+|         |              \--- androidx.compose.material:material-ripple:1.6.1
+|         |                   +--- debugCompileClasspath (requested androidx.compose.material:material-ripple:{strictly 1.6.1})
+|         |                   +--- androidx.compose:compose-bom:2024.02.00 (*)
+|         |                   +--- androidx.compose.material3:material3-android:1.2.0 (requested androidx.compose.material:material-ripple:1.6.0) (*)
+|         |                   \--- androidx.compose.material:material-icons-core-android:1.6.1
+|         |                        +--- debugCompileClasspath (requested androidx.compose.material:material-icons-core-android:{strictly 1.6.1})
+|         |                        +--- androidx.compose:compose-bom:2024.02.00 (*)
+|         |                        \--- androidx.compose.material:material-icons-core:1.6.1
+|         |                             +--- debugCompileClasspath (requested androidx.compose.material:material-icons-core:{strictly 1.6.1})
+|         |                             +--- androidx.compose:compose-bom:2024.02.00 (*)
+|         |                             +--- androidx.compose.material3:material3-android:1.2.0 (requested androidx.compose.material:material-icons-core:1.6.0) (*)
+|         |                             \--- androidx.compose.material:material-ripple-android:1.6.1 (*)
+|         +--- androidx.room:room-runtime-android:2.8.4
+|         |    \--- debugCompileClasspath
+|         \--- androidx.versionedparcelable:versionedparcelable:1.1.1 (requested androidx.collection:collection:1.0.0)
+|              +--- debugCompileClasspath (requested androidx.versionedparcelable:versionedparcelable:{strictly 1.1.1})
+|              \--- androidx.core:core:1.12.0 (*)
++--- androidx.room:room-common-jvm:2.8.4
+|    +--- debugCompileClasspath (requested androidx.room:room-common-jvm:{strictly 2.8.4})
+|    \--- androidx.room:room-common:2.8.4
+|         +--- debugCompileClasspath (requested androidx.room:room-common:{strictly 2.8.4})
+|         \--- androidx.room:room-runtime-android:2.8.4 (*)
+\--- androidx.room:room-runtime-android:2.8.4 (*)
+
+org.jetbrains.kotlin:kotlin-stdlib:1.5.21 -> 2.1.20
+\--- com.jakewharton.timber:timber:5.0.1
+     \--- debugCompileClasspath
+
+org.jetbrains.kotlin:kotlin-stdlib:1.8.10 -> 2.1.20
++--- androidx.savedstate:savedstate:1.2.1
+|    +--- debugCompileClasspath (requested androidx.savedstate:savedstate:{strictly 1.2.1})
+|    +--- androidx.activity:activity:1.8.2
+|    |    +--- debugCompileClasspath (requested androidx.activity:activity:{strictly 1.8.2})
+|    |    +--- androidx.activity:activity-ktx:1.8.2
+|    |    |    +--- debugCompileClasspath (requested androidx.activity:activity-ktx:{strictly 1.8.2})
+|    |    |    +--- androidx.activity:activity:1.8.2 (*)
+|    |    |    \--- androidx.activity:activity-compose:1.8.2
+|    |    |         +--- debugCompileClasspath
+|    |    |         +--- androidx.activity:activity:1.8.2 (*)
+|    |    |         \--- androidx.activity:activity-ktx:1.8.2 (*)
+|    |    \--- androidx.activity:activity-compose:1.8.2 (*)
+|    +--- androidx.lifecycle:lifecycle-viewmodel-savedstate:2.7.0
+|    |    +--- debugCompileClasspath (requested androidx.lifecycle:lifecycle-viewmodel-savedstate:{strictly 2.7.0})
+|    |    +--- androidx.activity:activity:1.8.2 (requested androidx.lifecycle:lifecycle-viewmodel-savedstate:2.6.1) (*)
+|    |    +--- androidx.lifecycle:lifecycle-livedata-core-ktx:2.7.0
+|    |    |    +--- debugCompileClasspath (requested androidx.lifecycle:lifecycle-livedata-core-ktx:{strictly 2.7.0})
+|    |    |    +--- androidx.lifecycle:lifecycle-livedata-core:2.7.0
+|    |    |    |    +--- debugCompileClasspath (requested androidx.lifecycle:lifecycle-livedata-core:{strictly 2.7.0})
+|    |    |    |    +--- androidx.lifecycle:lifecycle-livedata-core-ktx:2.7.0 (*)
+|    |    |    |    +--- androidx.lifecycle:lifecycle-livedata:2.7.0
+|    |    |    |    |    +--- debugCompileClasspath (requested androidx.lifecycle:lifecycle-livedata:{strictly 2.7.0})
+|    |    |    |    |    +--- androidx.camera:camera-core:1.3.1 (requested androidx.lifecycle:lifecycle-livedata:2.1.0)
+|    |    |    |    |    |    +--- debugCompileClasspath (requested androidx.camera:camera-core:{strictly 1.3.1})
+|    |    |    |    |    |    +--- project :trustid-sdk-camera
+|    |    |    |    |    |    |    \--- project :trustid-sdk
+|    |    |    |    |    |    |         \--- debugCompileClasspath
+|    |    |    |    |    |    +--- androidx.camera:camera-video:1.3.1
+|    |    |    |    |    |    |    +--- debugCompileClasspath (requested androidx.camera:camera-video:{strictly 1.3.1})
+|    |    |    |    |    |    |    +--- androidx.camera:camera-view:1.3.1
+|    |    |    |    |    |    |    |    +--- debugCompileClasspath (requested androidx.camera:camera-view:{strictly 1.3.1})
+|    |    |    |    |    |    |    |    +--- project :trustid-sdk-camera (*)
+|    |    |    |    |    |    |    |    +--- androidx.camera:camera-video:1.3.1 (*)
+|    |    |    |    |    |    |    |    +--- androidx.camera:camera-lifecycle:1.3.1
+|    |    |    |    |    |    |    |    |    +--- debugCompileClasspath (requested androidx.camera:camera-lifecycle:{strictly 1.3.1})
+|    |    |    |    |    |    |    |    |    +--- project :trustid-sdk-camera (*)
+|    |    |    |    |    |    |    |    |    +--- androidx.camera:camera-video:1.3.1 (*)
+|    |    |    |    |    |    |    |    |    +--- androidx.camera:camera-view:1.3.1 (*)
+|    |    |    |    |    |    |    |    |    +--- androidx.camera:camera-camera2:1.3.1
+|    |    |    |    |    |    |    |    |    |    +--- debugCompileClasspath (requested androidx.camera:camera-camera2:{strictly 1.3.1})
+|    |    |    |    |    |    |    |    |    |    +--- project :trustid-sdk-camera (*)
+|    |    |    |    |    |    |    |    |    |    +--- androidx.camera:camera-video:1.3.1 (*)
+|    |    |    |    |    |    |    |    |    |    +--- androidx.camera:camera-view:1.3.1 (*)
+|    |    |    |    |    |    |    |    |    |    +--- androidx.camera:camera-lifecycle:1.3.1 (*)
+|    |    |    |    |    |    |    |    |    |    \--- androidx.camera:camera-core:1.3.1 (*)
+|    |    |    |    |    |    |    |    |    \--- androidx.camera:camera-core:1.3.1 (*)
+|    |    |    |    |    |    |    |    +--- androidx.camera:camera-camera2:1.3.1 (*)
+|    |    |    |    |    |    |    |    \--- androidx.camera:camera-core:1.3.1 (*)
+|    |    |    |    |    |    |    +--- androidx.camera:camera-lifecycle:1.3.1 (*)
+|    |    |    |    |    |    |    +--- androidx.camera:camera-camera2:1.3.1 (*)
+|    |    |    |    |    |    |    \--- androidx.camera:camera-core:1.3.1 (*)
+|    |    |    |    |    |    +--- androidx.camera:camera-view:1.3.1 (*)
+|    |    |    |    |    |    +--- androidx.camera:camera-lifecycle:1.3.1 (*)
+|    |    |    |    |    |    \--- androidx.camera:camera-camera2:1.3.1 (*)
+|    |    |    |    |    +--- androidx.lifecycle:lifecycle-livedata-core-ktx:2.7.0 (*)
+|    |    |    |    |    +--- androidx.lifecycle:lifecycle-livedata-core:2.7.0 (*)
+|    |    |    |    |    +--- androidx.lifecycle:lifecycle-viewmodel-ktx:2.7.0
+|    |    |    |    |    |    +--- debugCompileClasspath (requested androidx.lifecycle:lifecycle-viewmodel-ktx:{strictly 2.7.0})
+|    |    |    |    |    |    +--- androidx.activity:activity-ktx:1.8.2 (requested androidx.lifecycle:lifecycle-viewmodel-ktx:2.6.1) (*)
+|    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-livedata-core-ktx:2.7.0 (*)
+|    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-livedata-core:2.7.0 (*)
+|    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-livedata:2.7.0 (*)
+|    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-viewmodel:2.7.0
+|    |    |    |    |    |    |    +--- debugCompileClasspath (requested androidx.lifecycle:lifecycle-viewmodel:{strictly 2.7.0})
+|    |    |    |    |    |    |    +--- androidx.activity:activity:1.8.2 (requested androidx.lifecycle:lifecycle-viewmodel:2.6.1) (*)
+|    |    |    |    |    |    |    +--- androidx.activity:activity-compose:1.8.2 (requested androidx.lifecycle:lifecycle-viewmodel:2.6.1) (*)
+|    |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-livedata-core-ktx:2.7.0 (*)
+|    |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-livedata-core:2.7.0 (*)
+|    |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-livedata:2.7.0 (*)
+|    |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-viewmodel-ktx:2.7.0 (*)
+|    |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-runtime-ktx:2.7.0
+|    |    |    |    |    |    |    |    +--- debugCompileClasspath
+|    |    |    |    |    |    |    |    +--- androidx.activity:activity-ktx:1.8.2 (requested androidx.lifecycle:lifecycle-runtime-ktx:2.6.1) (*)
+|    |    |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-livedata-core-ktx:2.7.0 (*)
+|    |    |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-livedata-core:2.7.0 (*)
+|    |    |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-livedata:2.7.0 (*)
+|    |    |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-viewmodel-ktx:2.7.0 (*)
+|    |    |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-viewmodel:2.7.0 (*)
+|    |    |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-runtime:2.7.0
+|    |    |    |    |    |    |    |    |    +--- debugCompileClasspath (requested androidx.lifecycle:lifecycle-runtime:{strictly 2.7.0})
+|    |    |    |    |    |    |    |    |    +--- androidx.activity:activity:1.8.2 (requested androidx.lifecycle:lifecycle-runtime:2.6.1) (*)
+|    |    |    |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-livedata-core-ktx:2.7.0 (*)
+|    |    |    |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-livedata-core:2.7.0 (*)
+|    |    |    |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-livedata:2.7.0 (*)
+|    |    |    |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-viewmodel-ktx:2.7.0 (*)
+|    |    |    |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-viewmodel:2.7.0 (*)
+|    |    |    |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-runtime-ktx:2.7.0 (*)
+|    |    |    |    |    |    |    |    |    +--- androidx.core:core:1.12.0 (requested androidx.lifecycle:lifecycle-runtime:2.3.1)
+|    |    |    |    |    |    |    |    |    |    +--- debugCompileClasspath (requested androidx.core:core:{strictly 1.12.0})
+|    |    |    |    |    |    |    |    |    |    +--- androidx.activity:activity:1.8.2 (requested androidx.core:core:1.8.0) (*)
+|    |    |    |    |    |    |    |    |    |    +--- androidx.camera:camera-core:1.3.1 (requested androidx.core:core:1.1.0) (*)
+|    |    |    |    |    |    |    |    |    |    \--- androidx.core:core-ktx:1.12.0
+|    |    |    |    |    |    |    |    |    |         +--- debugCompileClasspath
+|    |    |    |    |    |    |    |    |    |         +--- androidx.activity:activity-ktx:1.8.2 (requested androidx.core:core-ktx:1.9.0) (*)
+|    |    |    |    |    |    |    |    |    |         \--- androidx.lifecycle:lifecycle-viewmodel-savedstate:2.7.0 (requested androidx.core:core-ktx:1.2.0) (*)
+|    |    |    |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-common:2.7.0
+|    |    |    |    |    |    |    |    |    |    +--- debugCompileClasspath (requested androidx.lifecycle:lifecycle-common:{strictly 2.7.0})
+|    |    |    |    |    |    |    |    |    |    +--- androidx.camera:camera-view:1.3.1 (requested androidx.lifecycle:lifecycle-common:2.0.0) (*)
+|    |    |    |    |    |    |    |    |    |    +--- androidx.camera:camera-lifecycle:1.3.1 (requested androidx.lifecycle:lifecycle-common:2.1.0) (*)
+|    |    |    |    |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-livedata-core-ktx:2.7.0 (*)
+|    |    |    |    |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-livedata-core:2.7.0 (*)
+|    |    |    |    |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-livedata:2.7.0 (*)
+|    |    |    |    |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-viewmodel-ktx:2.7.0 (*)
+|    |    |    |    |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-viewmodel:2.7.0 (*)
+|    |    |    |    |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-runtime-ktx:2.7.0 (*)
+|    |    |    |    |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-runtime:2.7.0 (*)
+|    |    |    |    |    |    |    |    |    |    \--- androidx.lifecycle:lifecycle-viewmodel-savedstate:2.7.0 (*)
+|    |    |    |    |    |    |    |    |    \--- androidx.lifecycle:lifecycle-viewmodel-savedstate:2.7.0 (*)
+|    |    |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-common:2.7.0 (*)
+|    |    |    |    |    |    |    |    \--- androidx.lifecycle:lifecycle-viewmodel-savedstate:2.7.0 (*)
+|    |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-runtime:2.7.0 (*)
+|    |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-common:2.7.0 (*)
+|    |    |    |    |    |    |    \--- androidx.lifecycle:lifecycle-viewmodel-savedstate:2.7.0 (*)
+|    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-runtime-ktx:2.7.0 (*)
+|    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-runtime:2.7.0 (*)
+|    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-common:2.7.0 (*)
+|    |    |    |    |    |    \--- androidx.lifecycle:lifecycle-viewmodel-savedstate:2.7.0 (*)
+|    |    |    |    |    +--- androidx.lifecycle:lifecycle-viewmodel:2.7.0 (*)
+|    |    |    |    |    +--- androidx.lifecycle:lifecycle-runtime-ktx:2.7.0 (*)
+|    |    |    |    |    +--- androidx.lifecycle:lifecycle-runtime:2.7.0 (*)
+|    |    |    |    |    +--- androidx.lifecycle:lifecycle-common:2.7.0 (*)
+|    |    |    |    |    \--- androidx.lifecycle:lifecycle-viewmodel-savedstate:2.7.0 (*)
+|    |    |    |    +--- androidx.lifecycle:lifecycle-viewmodel-ktx:2.7.0 (*)
+|    |    |    |    +--- androidx.lifecycle:lifecycle-viewmodel:2.7.0 (*)
+|    |    |    |    +--- androidx.lifecycle:lifecycle-runtime-ktx:2.7.0 (*)
+|    |    |    |    +--- androidx.lifecycle:lifecycle-runtime:2.7.0 (*)
+|    |    |    |    +--- androidx.lifecycle:lifecycle-common:2.7.0 (*)
+|    |    |    |    \--- androidx.lifecycle:lifecycle-viewmodel-savedstate:2.7.0 (*)
+|    |    |    +--- androidx.lifecycle:lifecycle-livedata:2.7.0 (*)
+|    |    |    +--- androidx.lifecycle:lifecycle-viewmodel-ktx:2.7.0 (*)
+|    |    |    +--- androidx.lifecycle:lifecycle-viewmodel:2.7.0 (*)
+|    |    |    +--- androidx.lifecycle:lifecycle-runtime-ktx:2.7.0 (*)
+|    |    |    +--- androidx.lifecycle:lifecycle-runtime:2.7.0 (*)
+|    |    |    +--- androidx.lifecycle:lifecycle-common:2.7.0 (*)
+|    |    |    \--- androidx.lifecycle:lifecycle-viewmodel-savedstate:2.7.0 (*)
+|    |    +--- androidx.lifecycle:lifecycle-livedata-core:2.7.0 (*)
+|    |    +--- androidx.lifecycle:lifecycle-livedata:2.7.0 (*)
+|    |    +--- androidx.lifecycle:lifecycle-viewmodel-ktx:2.7.0 (*)
+|    |    +--- androidx.lifecycle:lifecycle-viewmodel:2.7.0 (*)
+|    |    +--- androidx.lifecycle:lifecycle-runtime-ktx:2.7.0 (*)
+|    |    +--- androidx.lifecycle:lifecycle-runtime:2.7.0 (*)
+|    |    \--- androidx.lifecycle:lifecycle-common:2.7.0 (*)
+|    \--- androidx.savedstate:savedstate-ktx:1.2.1
+|         +--- debugCompileClasspath (requested androidx.savedstate:savedstate-ktx:{strictly 1.2.1})
+|         +--- androidx.activity:activity-ktx:1.8.2 (*)
+|         \--- androidx.savedstate:savedstate:1.2.1 (*)
+\--- androidx.savedstate:savedstate-ktx:1.2.1 (*)
+
+org.jetbrains.kotlin:kotlin-stdlib:1.8.22 -> 2.1.20
++--- androidx.activity:activity:1.8.2
+|    +--- debugCompileClasspath (requested androidx.activity:activity:{strictly 1.8.2})
+|    +--- androidx.activity:activity-ktx:1.8.2
+|    |    +--- debugCompileClasspath (requested androidx.activity:activity-ktx:{strictly 1.8.2})
+|    |    +--- androidx.activity:activity:1.8.2 (*)
+|    |    \--- androidx.activity:activity-compose:1.8.2
+|    |         +--- debugCompileClasspath
+|    |         +--- androidx.activity:activity:1.8.2 (*)
+|    |         \--- androidx.activity:activity-ktx:1.8.2 (*)
+|    \--- androidx.activity:activity-compose:1.8.2 (*)
++--- androidx.activity:activity-ktx:1.8.2 (*)
++--- androidx.camera:camera-core:1.3.1
+|    +--- debugCompileClasspath (requested androidx.camera:camera-core:{strictly 1.3.1})
+|    +--- project :trustid-sdk-camera
+|    |    \--- project :trustid-sdk
+|    |         \--- debugCompileClasspath
+|    +--- androidx.camera:camera-video:1.3.1
+|    |    +--- debugCompileClasspath (requested androidx.camera:camera-video:{strictly 1.3.1})
+|    |    +--- androidx.camera:camera-view:1.3.1
+|    |    |    +--- debugCompileClasspath (requested androidx.camera:camera-view:{strictly 1.3.1})
+|    |    |    +--- project :trustid-sdk-camera (*)
+|    |    |    +--- androidx.camera:camera-video:1.3.1 (*)
+|    |    |    +--- androidx.camera:camera-lifecycle:1.3.1
+|    |    |    |    +--- debugCompileClasspath (requested androidx.camera:camera-lifecycle:{strictly 1.3.1})
+|    |    |    |    +--- project :trustid-sdk-camera (*)
+|    |    |    |    +--- androidx.camera:camera-video:1.3.1 (*)
+|    |    |    |    +--- androidx.camera:camera-view:1.3.1 (*)
+|    |    |    |    +--- androidx.camera:camera-camera2:1.3.1
+|    |    |    |    |    +--- debugCompileClasspath (requested androidx.camera:camera-camera2:{strictly 1.3.1})
+|    |    |    |    |    +--- project :trustid-sdk-camera (*)
+|    |    |    |    |    +--- androidx.camera:camera-video:1.3.1 (*)
+|    |    |    |    |    +--- androidx.camera:camera-view:1.3.1 (*)
+|    |    |    |    |    +--- androidx.camera:camera-lifecycle:1.3.1 (*)
+|    |    |    |    |    \--- androidx.camera:camera-core:1.3.1 (*)
+|    |    |    |    \--- androidx.camera:camera-core:1.3.1 (*)
+|    |    |    +--- androidx.camera:camera-camera2:1.3.1 (*)
+|    |    |    \--- androidx.camera:camera-core:1.3.1 (*)
+|    |    +--- androidx.camera:camera-lifecycle:1.3.1 (*)
+|    |    +--- androidx.camera:camera-camera2:1.3.1 (*)
+|    |    \--- androidx.camera:camera-core:1.3.1 (*)
+|    +--- androidx.camera:camera-view:1.3.1 (*)
+|    +--- androidx.camera:camera-lifecycle:1.3.1 (*)
+|    \--- androidx.camera:camera-camera2:1.3.1 (*)
++--- androidx.core:core-ktx:1.12.0
+|    +--- debugCompileClasspath
+|    +--- androidx.activity:activity-ktx:1.8.2 (requested androidx.core:core-ktx:1.9.0) (*)
+|    \--- androidx.lifecycle:lifecycle-viewmodel-savedstate:2.7.0 (requested androidx.core:core-ktx:1.2.0)
+|         +--- debugCompileClasspath (requested androidx.lifecycle:lifecycle-viewmodel-savedstate:{strictly 2.7.0})
+|         +--- androidx.activity:activity:1.8.2 (requested androidx.lifecycle:lifecycle-viewmodel-savedstate:2.6.1) (*)
+|         +--- androidx.lifecycle:lifecycle-livedata-core-ktx:2.7.0
+|         |    +--- debugCompileClasspath (requested androidx.lifecycle:lifecycle-livedata-core-ktx:{strictly 2.7.0})
+|         |    +--- androidx.lifecycle:lifecycle-livedata-core:2.7.0
+|         |    |    +--- debugCompileClasspath (requested androidx.lifecycle:lifecycle-livedata-core:{strictly 2.7.0})
+|         |    |    +--- androidx.lifecycle:lifecycle-livedata-core-ktx:2.7.0 (*)
+|         |    |    +--- androidx.lifecycle:lifecycle-livedata:2.7.0
+|         |    |    |    +--- debugCompileClasspath (requested androidx.lifecycle:lifecycle-livedata:{strictly 2.7.0})
+|         |    |    |    +--- androidx.camera:camera-core:1.3.1 (requested androidx.lifecycle:lifecycle-livedata:2.1.0) (*)
+|         |    |    |    +--- androidx.lifecycle:lifecycle-livedata-core-ktx:2.7.0 (*)
+|         |    |    |    +--- androidx.lifecycle:lifecycle-livedata-core:2.7.0 (*)
+|         |    |    |    +--- androidx.lifecycle:lifecycle-viewmodel-ktx:2.7.0
+|         |    |    |    |    +--- debugCompileClasspath (requested androidx.lifecycle:lifecycle-viewmodel-ktx:{strictly 2.7.0})
+|         |    |    |    |    +--- androidx.activity:activity-ktx:1.8.2 (requested androidx.lifecycle:lifecycle-viewmodel-ktx:2.6.1) (*)
+|         |    |    |    |    +--- androidx.lifecycle:lifecycle-livedata-core-ktx:2.7.0 (*)
+|         |    |    |    |    +--- androidx.lifecycle:lifecycle-livedata-core:2.7.0 (*)
+|         |    |    |    |    +--- androidx.lifecycle:lifecycle-livedata:2.7.0 (*)
+|         |    |    |    |    +--- androidx.lifecycle:lifecycle-viewmodel:2.7.0
+|         |    |    |    |    |    +--- debugCompileClasspath (requested androidx.lifecycle:lifecycle-viewmodel:{strictly 2.7.0})
+|         |    |    |    |    |    +--- androidx.activity:activity:1.8.2 (requested androidx.lifecycle:lifecycle-viewmodel:2.6.1) (*)
+|         |    |    |    |    |    +--- androidx.activity:activity-compose:1.8.2 (requested androidx.lifecycle:lifecycle-viewmodel:2.6.1) (*)
+|         |    |    |    |    |    +--- androidx.lifecycle:lifecycle-livedata-core-ktx:2.7.0 (*)
+|         |    |    |    |    |    +--- androidx.lifecycle:lifecycle-livedata-core:2.7.0 (*)
+|         |    |    |    |    |    +--- androidx.lifecycle:lifecycle-livedata:2.7.0 (*)
+|         |    |    |    |    |    +--- androidx.lifecycle:lifecycle-viewmodel-ktx:2.7.0 (*)
+|         |    |    |    |    |    +--- androidx.lifecycle:lifecycle-runtime-ktx:2.7.0
+|         |    |    |    |    |    |    +--- debugCompileClasspath
+|         |    |    |    |    |    |    +--- androidx.activity:activity-ktx:1.8.2 (requested androidx.lifecycle:lifecycle-runtime-ktx:2.6.1) (*)
+|         |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-livedata-core-ktx:2.7.0 (*)
+|         |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-livedata-core:2.7.0 (*)
+|         |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-livedata:2.7.0 (*)
+|         |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-viewmodel-ktx:2.7.0 (*)
+|         |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-viewmodel:2.7.0 (*)
+|         |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-runtime:2.7.0
+|         |    |    |    |    |    |    |    +--- debugCompileClasspath (requested androidx.lifecycle:lifecycle-runtime:{strictly 2.7.0})
+|         |    |    |    |    |    |    |    +--- androidx.activity:activity:1.8.2 (requested androidx.lifecycle:lifecycle-runtime:2.6.1) (*)
+|         |    |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-livedata-core-ktx:2.7.0 (*)
+|         |    |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-livedata-core:2.7.0 (*)
+|         |    |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-livedata:2.7.0 (*)
+|         |    |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-viewmodel-ktx:2.7.0 (*)
+|         |    |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-viewmodel:2.7.0 (*)
+|         |    |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-runtime-ktx:2.7.0 (*)
+|         |    |    |    |    |    |    |    +--- androidx.core:core:1.12.0 (requested androidx.lifecycle:lifecycle-runtime:2.3.1)
+|         |    |    |    |    |    |    |    |    +--- debugCompileClasspath (requested androidx.core:core:{strictly 1.12.0})
+|         |    |    |    |    |    |    |    |    +--- androidx.activity:activity:1.8.2 (requested androidx.core:core:1.8.0) (*)
+|         |    |    |    |    |    |    |    |    +--- androidx.camera:camera-core:1.3.1 (requested androidx.core:core:1.1.0) (*)
+|         |    |    |    |    |    |    |    |    \--- androidx.core:core-ktx:1.12.0 (*)
+|         |    |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-common:2.7.0
+|         |    |    |    |    |    |    |    |    +--- debugCompileClasspath (requested androidx.lifecycle:lifecycle-common:{strictly 2.7.0})
+|         |    |    |    |    |    |    |    |    +--- androidx.camera:camera-view:1.3.1 (requested androidx.lifecycle:lifecycle-common:2.0.0) (*)
+|         |    |    |    |    |    |    |    |    +--- androidx.camera:camera-lifecycle:1.3.1 (requested androidx.lifecycle:lifecycle-common:2.1.0) (*)
+|         |    |    |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-livedata-core-ktx:2.7.0 (*)
+|         |    |    |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-livedata-core:2.7.0 (*)
+|         |    |    |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-livedata:2.7.0 (*)
+|         |    |    |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-viewmodel-ktx:2.7.0 (*)
+|         |    |    |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-viewmodel:2.7.0 (*)
+|         |    |    |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-runtime-ktx:2.7.0 (*)
+|         |    |    |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-runtime:2.7.0 (*)
+|         |    |    |    |    |    |    |    |    \--- androidx.lifecycle:lifecycle-viewmodel-savedstate:2.7.0 (*)
+|         |    |    |    |    |    |    |    \--- androidx.lifecycle:lifecycle-viewmodel-savedstate:2.7.0 (*)
+|         |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-common:2.7.0 (*)
+|         |    |    |    |    |    |    \--- androidx.lifecycle:lifecycle-viewmodel-savedstate:2.7.0 (*)
+|         |    |    |    |    |    +--- androidx.lifecycle:lifecycle-runtime:2.7.0 (*)
+|         |    |    |    |    |    +--- androidx.lifecycle:lifecycle-common:2.7.0 (*)
+|         |    |    |    |    |    \--- androidx.lifecycle:lifecycle-viewmodel-savedstate:2.7.0 (*)
+|         |    |    |    |    +--- androidx.lifecycle:lifecycle-runtime-ktx:2.7.0 (*)
+|         |    |    |    |    +--- androidx.lifecycle:lifecycle-runtime:2.7.0 (*)
+|         |    |    |    |    +--- androidx.lifecycle:lifecycle-common:2.7.0 (*)
+|         |    |    |    |    \--- androidx.lifecycle:lifecycle-viewmodel-savedstate:2.7.0 (*)
+|         |    |    |    +--- androidx.lifecycle:lifecycle-viewmodel:2.7.0 (*)
+|         |    |    |    +--- androidx.lifecycle:lifecycle-runtime-ktx:2.7.0 (*)
+|         |    |    |    +--- androidx.lifecycle:lifecycle-runtime:2.7.0 (*)
+|         |    |    |    +--- androidx.lifecycle:lifecycle-common:2.7.0 (*)
+|         |    |    |    \--- androidx.lifecycle:lifecycle-viewmodel-savedstate:2.7.0 (*)
+|         |    |    +--- androidx.lifecycle:lifecycle-viewmodel-ktx:2.7.0 (*)
+|         |    |    +--- androidx.lifecycle:lifecycle-viewmodel:2.7.0 (*)
+|         |    |    +--- androidx.lifecycle:lifecycle-runtime-ktx:2.7.0 (*)
+|         |    |    +--- androidx.lifecycle:lifecycle-runtime:2.7.0 (*)
+|         |    |    +--- androidx.lifecycle:lifecycle-common:2.7.0 (*)
+|         |    |    \--- androidx.lifecycle:lifecycle-viewmodel-savedstate:2.7.0 (*)
+|         |    +--- androidx.lifecycle:lifecycle-livedata:2.7.0 (*)
+|         |    +--- androidx.lifecycle:lifecycle-viewmodel-ktx:2.7.0 (*)
+|         |    +--- androidx.lifecycle:lifecycle-viewmodel:2.7.0 (*)
+|         |    +--- androidx.lifecycle:lifecycle-runtime-ktx:2.7.0 (*)
+|         |    +--- androidx.lifecycle:lifecycle-runtime:2.7.0 (*)
+|         |    +--- androidx.lifecycle:lifecycle-common:2.7.0 (*)
+|         |    \--- androidx.lifecycle:lifecycle-viewmodel-savedstate:2.7.0 (*)
+|         +--- androidx.lifecycle:lifecycle-livedata-core:2.7.0 (*)
+|         +--- androidx.lifecycle:lifecycle-livedata:2.7.0 (*)
+|         +--- androidx.lifecycle:lifecycle-viewmodel-ktx:2.7.0 (*)
+|         +--- androidx.lifecycle:lifecycle-viewmodel:2.7.0 (*)
+|         +--- androidx.lifecycle:lifecycle-runtime-ktx:2.7.0 (*)
+|         +--- androidx.lifecycle:lifecycle-runtime:2.7.0 (*)
+|         \--- androidx.lifecycle:lifecycle-common:2.7.0 (*)
++--- androidx.lifecycle:lifecycle-common:2.7.0 (*)
++--- androidx.lifecycle:lifecycle-livedata:2.7.0 (*)
++--- androidx.lifecycle:lifecycle-livedata-core:2.7.0 (*)
++--- androidx.lifecycle:lifecycle-livedata-core-ktx:2.7.0 (*)
++--- androidx.lifecycle:lifecycle-runtime:2.7.0 (*)
++--- androidx.lifecycle:lifecycle-runtime-ktx:2.7.0 (*)
++--- androidx.lifecycle:lifecycle-viewmodel:2.7.0 (*)
++--- androidx.lifecycle:lifecycle-viewmodel-ktx:2.7.0 (*)
+\--- androidx.lifecycle:lifecycle-viewmodel-savedstate:2.7.0 (*)
+
+org.jetbrains.kotlin:kotlin-stdlib:1.9.21 -> 2.1.20
++--- org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1
+|    +--- debugCompileClasspath (requested org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3)
+|    +--- androidx.lifecycle:lifecycle-viewmodel-ktx:2.7.0 (requested org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.1)
+|    |    +--- debugCompileClasspath (requested androidx.lifecycle:lifecycle-viewmodel-ktx:{strictly 2.7.0})
+|    |    +--- androidx.activity:activity-ktx:1.8.2 (requested androidx.lifecycle:lifecycle-viewmodel-ktx:2.6.1)
+|    |    |    +--- debugCompileClasspath (requested androidx.activity:activity-ktx:{strictly 1.8.2})
+|    |    |    +--- androidx.activity:activity:1.8.2
+|    |    |    |    +--- debugCompileClasspath (requested androidx.activity:activity:{strictly 1.8.2})
+|    |    |    |    +--- androidx.activity:activity-ktx:1.8.2 (*)
+|    |    |    |    \--- androidx.activity:activity-compose:1.8.2
+|    |    |    |         +--- debugCompileClasspath
+|    |    |    |         +--- androidx.activity:activity:1.8.2 (*)
+|    |    |    |         \--- androidx.activity:activity-ktx:1.8.2 (*)
+|    |    |    \--- androidx.activity:activity-compose:1.8.2 (*)
+|    |    +--- androidx.lifecycle:lifecycle-livedata-core-ktx:2.7.0
+|    |    |    +--- debugCompileClasspath (requested androidx.lifecycle:lifecycle-livedata-core-ktx:{strictly 2.7.0})
+|    |    |    +--- androidx.lifecycle:lifecycle-livedata-core:2.7.0
+|    |    |    |    +--- debugCompileClasspath (requested androidx.lifecycle:lifecycle-livedata-core:{strictly 2.7.0})
+|    |    |    |    +--- androidx.lifecycle:lifecycle-livedata-core-ktx:2.7.0 (*)
+|    |    |    |    +--- androidx.lifecycle:lifecycle-livedata:2.7.0
+|    |    |    |    |    +--- debugCompileClasspath (requested androidx.lifecycle:lifecycle-livedata:{strictly 2.7.0})
+|    |    |    |    |    +--- androidx.camera:camera-core:1.3.1 (requested androidx.lifecycle:lifecycle-livedata:2.1.0)
+|    |    |    |    |    |    +--- debugCompileClasspath (requested androidx.camera:camera-core:{strictly 1.3.1})
+|    |    |    |    |    |    +--- project :trustid-sdk-camera
+|    |    |    |    |    |    |    \--- project :trustid-sdk
+|    |    |    |    |    |    |         \--- debugCompileClasspath
+|    |    |    |    |    |    +--- androidx.camera:camera-video:1.3.1
+|    |    |    |    |    |    |    +--- debugCompileClasspath (requested androidx.camera:camera-video:{strictly 1.3.1})
+|    |    |    |    |    |    |    +--- androidx.camera:camera-view:1.3.1
+|    |    |    |    |    |    |    |    +--- debugCompileClasspath (requested androidx.camera:camera-view:{strictly 1.3.1})
+|    |    |    |    |    |    |    |    +--- project :trustid-sdk-camera (*)
+|    |    |    |    |    |    |    |    +--- androidx.camera:camera-video:1.3.1 (*)
+|    |    |    |    |    |    |    |    +--- androidx.camera:camera-lifecycle:1.3.1
+|    |    |    |    |    |    |    |    |    +--- debugCompileClasspath (requested androidx.camera:camera-lifecycle:{strictly 1.3.1})
+|    |    |    |    |    |    |    |    |    +--- project :trustid-sdk-camera (*)
+|    |    |    |    |    |    |    |    |    +--- androidx.camera:camera-video:1.3.1 (*)
+|    |    |    |    |    |    |    |    |    +--- androidx.camera:camera-view:1.3.1 (*)
+|    |    |    |    |    |    |    |    |    +--- androidx.camera:camera-camera2:1.3.1
+|    |    |    |    |    |    |    |    |    |    +--- debugCompileClasspath (requested androidx.camera:camera-camera2:{strictly 1.3.1})
+|    |    |    |    |    |    |    |    |    |    +--- project :trustid-sdk-camera (*)
+|    |    |    |    |    |    |    |    |    |    +--- androidx.camera:camera-video:1.3.1 (*)
+|    |    |    |    |    |    |    |    |    |    +--- androidx.camera:camera-view:1.3.1 (*)
+|    |    |    |    |    |    |    |    |    |    +--- androidx.camera:camera-lifecycle:1.3.1 (*)
+|    |    |    |    |    |    |    |    |    |    \--- androidx.camera:camera-core:1.3.1 (*)
+|    |    |    |    |    |    |    |    |    \--- androidx.camera:camera-core:1.3.1 (*)
+|    |    |    |    |    |    |    |    +--- androidx.camera:camera-camera2:1.3.1 (*)
+|    |    |    |    |    |    |    |    \--- androidx.camera:camera-core:1.3.1 (*)
+|    |    |    |    |    |    |    +--- androidx.camera:camera-lifecycle:1.3.1 (*)
+|    |    |    |    |    |    |    +--- androidx.camera:camera-camera2:1.3.1 (*)
+|    |    |    |    |    |    |    \--- androidx.camera:camera-core:1.3.1 (*)
+|    |    |    |    |    |    +--- androidx.camera:camera-view:1.3.1 (*)
+|    |    |    |    |    |    +--- androidx.camera:camera-lifecycle:1.3.1 (*)
+|    |    |    |    |    |    \--- androidx.camera:camera-camera2:1.3.1 (*)
+|    |    |    |    |    +--- androidx.lifecycle:lifecycle-livedata-core-ktx:2.7.0 (*)
+|    |    |    |    |    +--- androidx.lifecycle:lifecycle-livedata-core:2.7.0 (*)
+|    |    |    |    |    +--- androidx.lifecycle:lifecycle-viewmodel-ktx:2.7.0 (*)
+|    |    |    |    |    +--- androidx.lifecycle:lifecycle-viewmodel:2.7.0
+|    |    |    |    |    |    +--- debugCompileClasspath (requested androidx.lifecycle:lifecycle-viewmodel:{strictly 2.7.0})
+|    |    |    |    |    |    +--- androidx.activity:activity:1.8.2 (requested androidx.lifecycle:lifecycle-viewmodel:2.6.1) (*)
+|    |    |    |    |    |    +--- androidx.activity:activity-compose:1.8.2 (requested androidx.lifecycle:lifecycle-viewmodel:2.6.1) (*)
+|    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-livedata-core-ktx:2.7.0 (*)
+|    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-livedata-core:2.7.0 (*)
+|    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-livedata:2.7.0 (*)
+|    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-viewmodel-ktx:2.7.0 (*)
+|    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-runtime-ktx:2.7.0
+|    |    |    |    |    |    |    +--- debugCompileClasspath
+|    |    |    |    |    |    |    +--- androidx.activity:activity-ktx:1.8.2 (requested androidx.lifecycle:lifecycle-runtime-ktx:2.6.1) (*)
+|    |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-livedata-core-ktx:2.7.0 (*)
+|    |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-livedata-core:2.7.0 (*)
+|    |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-livedata:2.7.0 (*)
+|    |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-viewmodel-ktx:2.7.0 (*)
+|    |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-viewmodel:2.7.0 (*)
+|    |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-runtime:2.7.0
+|    |    |    |    |    |    |    |    +--- debugCompileClasspath (requested androidx.lifecycle:lifecycle-runtime:{strictly 2.7.0})
+|    |    |    |    |    |    |    |    +--- androidx.activity:activity:1.8.2 (requested androidx.lifecycle:lifecycle-runtime:2.6.1) (*)
+|    |    |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-livedata-core-ktx:2.7.0 (*)
+|    |    |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-livedata-core:2.7.0 (*)
+|    |    |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-livedata:2.7.0 (*)
+|    |    |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-viewmodel-ktx:2.7.0 (*)
+|    |    |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-viewmodel:2.7.0 (*)
+|    |    |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-runtime-ktx:2.7.0 (*)
+|    |    |    |    |    |    |    |    +--- androidx.core:core:1.12.0 (requested androidx.lifecycle:lifecycle-runtime:2.3.1)
+|    |    |    |    |    |    |    |    |    +--- debugCompileClasspath (requested androidx.core:core:{strictly 1.12.0})
+|    |    |    |    |    |    |    |    |    +--- androidx.activity:activity:1.8.2 (requested androidx.core:core:1.8.0) (*)
+|    |    |    |    |    |    |    |    |    +--- androidx.camera:camera-core:1.3.1 (requested androidx.core:core:1.1.0) (*)
+|    |    |    |    |    |    |    |    |    \--- androidx.core:core-ktx:1.12.0
+|    |    |    |    |    |    |    |    |         +--- debugCompileClasspath
+|    |    |    |    |    |    |    |    |         +--- androidx.activity:activity-ktx:1.8.2 (requested androidx.core:core-ktx:1.9.0) (*)
+|    |    |    |    |    |    |    |    |         \--- androidx.lifecycle:lifecycle-viewmodel-savedstate:2.7.0 (requested androidx.core:core-ktx:1.2.0)
+|    |    |    |    |    |    |    |    |              +--- debugCompileClasspath (requested androidx.lifecycle:lifecycle-viewmodel-savedstate:{strictly 2.7.0})
+|    |    |    |    |    |    |    |    |              +--- androidx.activity:activity:1.8.2 (requested androidx.lifecycle:lifecycle-viewmodel-savedstate:2.6.1) (*)
+|    |    |    |    |    |    |    |    |              +--- androidx.lifecycle:lifecycle-livedata-core-ktx:2.7.0 (*)
+|    |    |    |    |    |    |    |    |              +--- androidx.lifecycle:lifecycle-livedata-core:2.7.0 (*)
+|    |    |    |    |    |    |    |    |              +--- androidx.lifecycle:lifecycle-livedata:2.7.0 (*)
+|    |    |    |    |    |    |    |    |              +--- androidx.lifecycle:lifecycle-viewmodel-ktx:2.7.0 (*)
+|    |    |    |    |    |    |    |    |              +--- androidx.lifecycle:lifecycle-viewmodel:2.7.0 (*)
+|    |    |    |    |    |    |    |    |              +--- androidx.lifecycle:lifecycle-runtime-ktx:2.7.0 (*)
+|    |    |    |    |    |    |    |    |              +--- androidx.lifecycle:lifecycle-runtime:2.7.0 (*)
+|    |    |    |    |    |    |    |    |              \--- androidx.lifecycle:lifecycle-common:2.7.0
+|    |    |    |    |    |    |    |    |                   +--- debugCompileClasspath (requested androidx.lifecycle:lifecycle-common:{strictly 2.7.0})
+|    |    |    |    |    |    |    |    |                   +--- androidx.camera:camera-view:1.3.1 (requested androidx.lifecycle:lifecycle-common:2.0.0) (*)
+|    |    |    |    |    |    |    |    |                   +--- androidx.camera:camera-lifecycle:1.3.1 (requested androidx.lifecycle:lifecycle-common:2.1.0) (*)
+|    |    |    |    |    |    |    |    |                   +--- androidx.lifecycle:lifecycle-livedata-core-ktx:2.7.0 (*)
+|    |    |    |    |    |    |    |    |                   +--- androidx.lifecycle:lifecycle-livedata-core:2.7.0 (*)
+|    |    |    |    |    |    |    |    |                   +--- androidx.lifecycle:lifecycle-livedata:2.7.0 (*)
+|    |    |    |    |    |    |    |    |                   +--- androidx.lifecycle:lifecycle-viewmodel-ktx:2.7.0 (*)
+|    |    |    |    |    |    |    |    |                   +--- androidx.lifecycle:lifecycle-viewmodel:2.7.0 (*)
+|    |    |    |    |    |    |    |    |                   +--- androidx.lifecycle:lifecycle-runtime-ktx:2.7.0 (*)
+|    |    |    |    |    |    |    |    |                   +--- androidx.lifecycle:lifecycle-runtime:2.7.0 (*)
+|    |    |    |    |    |    |    |    |                   \--- androidx.lifecycle:lifecycle-viewmodel-savedstate:2.7.0 (*)
+|    |    |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-common:2.7.0 (*)
+|    |    |    |    |    |    |    |    \--- androidx.lifecycle:lifecycle-viewmodel-savedstate:2.7.0 (*)
+|    |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-common:2.7.0 (*)
+|    |    |    |    |    |    |    \--- androidx.lifecycle:lifecycle-viewmodel-savedstate:2.7.0 (*)
+|    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-runtime:2.7.0 (*)
+|    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-common:2.7.0 (*)
+|    |    |    |    |    |    \--- androidx.lifecycle:lifecycle-viewmodel-savedstate:2.7.0 (*)
+|    |    |    |    |    +--- androidx.lifecycle:lifecycle-runtime-ktx:2.7.0 (*)
+|    |    |    |    |    +--- androidx.lifecycle:lifecycle-runtime:2.7.0 (*)
+|    |    |    |    |    +--- androidx.lifecycle:lifecycle-common:2.7.0 (*)
+|    |    |    |    |    \--- androidx.lifecycle:lifecycle-viewmodel-savedstate:2.7.0 (*)
+|    |    |    |    +--- androidx.lifecycle:lifecycle-viewmodel-ktx:2.7.0 (*)
+|    |    |    |    +--- androidx.lifecycle:lifecycle-viewmodel:2.7.0 (*)
+|    |    |    |    +--- androidx.lifecycle:lifecycle-runtime-ktx:2.7.0 (*)
+|    |    |    |    +--- androidx.lifecycle:lifecycle-runtime:2.7.0 (*)
+|    |    |    |    +--- androidx.lifecycle:lifecycle-common:2.7.0 (*)
+|    |    |    |    \--- androidx.lifecycle:lifecycle-viewmodel-savedstate:2.7.0 (*)
+|    |    |    +--- androidx.lifecycle:lifecycle-livedata:2.7.0 (*)
+|    |    |    +--- androidx.lifecycle:lifecycle-viewmodel-ktx:2.7.0 (*)
+|    |    |    +--- androidx.lifecycle:lifecycle-viewmodel:2.7.0 (*)
+|    |    |    +--- androidx.lifecycle:lifecycle-runtime-ktx:2.7.0 (*)
+|    |    |    +--- androidx.lifecycle:lifecycle-runtime:2.7.0 (*)
+|    |    |    +--- androidx.lifecycle:lifecycle-common:2.7.0 (*)
+|    |    |    \--- androidx.lifecycle:lifecycle-viewmodel-savedstate:2.7.0 (*)
+|    |    +--- androidx.lifecycle:lifecycle-livedata-core:2.7.0 (*)
+|    |    +--- androidx.lifecycle:lifecycle-livedata:2.7.0 (*)
+|    |    +--- androidx.lifecycle:lifecycle-viewmodel:2.7.0 (*)
+|    |    +--- androidx.lifecycle:lifecycle-runtime-ktx:2.7.0 (*)
+|    |    +--- androidx.lifecycle:lifecycle-runtime:2.7.0 (*)
+|    |    +--- androidx.lifecycle:lifecycle-common:2.7.0 (*)
+|    |    \--- androidx.lifecycle:lifecycle-viewmodel-savedstate:2.7.0 (*)
+|    +--- androidx.lifecycle:lifecycle-runtime-ktx:2.7.0 (requested org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.1) (*)
+|    +--- androidx.lifecycle:lifecycle-common:2.7.0 (requested org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.1) (*)
+|    +--- androidx.lifecycle:lifecycle-viewmodel-savedstate:2.7.0 (requested org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.1) (*)
+|    +--- androidx.room:room-runtime-android:2.8.4
+|    |    \--- debugCompileClasspath
+|    +--- androidx.compose.runtime:runtime-android:1.6.1 (requested org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.1)
+|    |    +--- debugCompileClasspath (requested androidx.compose.runtime:runtime-android:{strictly 1.6.1})
+|    |    +--- androidx.compose:compose-bom:2024.02.00
+|    |    |    \--- debugCompileClasspath
+|    |    \--- androidx.compose.runtime:runtime:1.6.1
+|    |         +--- debugCompileClasspath (requested androidx.compose.runtime:runtime:{strictly 1.6.1})
+|    |         +--- androidx.compose:compose-bom:2024.02.00 (*)
+|    |         +--- androidx.activity:activity-compose:1.8.2 (requested androidx.compose.runtime:runtime:1.0.1) (*)
+|    |         +--- androidx.compose.ui:ui-tooling-android:1.6.1
+|    |         |    +--- debugCompileClasspath (requested androidx.compose.ui:ui-tooling-android:{strictly 1.6.1})
+|    |         |    +--- androidx.compose:compose-bom:2024.02.00 (*)
+|    |         |    \--- androidx.compose.ui:ui-tooling:1.6.1
+|    |         |         +--- debugCompileClasspath (requested androidx.compose.ui:ui-tooling)
+|    |         |         +--- androidx.compose:compose-bom:2024.02.00 (*)
+|    |         |         +--- androidx.compose.ui:ui-util-android:1.6.1
+|    |         |         |    +--- debugCompileClasspath (requested androidx.compose.ui:ui-util-android:{strictly 1.6.1})
+|    |         |         |    +--- androidx.compose:compose-bom:2024.02.00 (*)
+|    |         |         |    \--- androidx.compose.ui:ui-util:1.6.1
+|    |         |         |         +--- debugCompileClasspath (requested androidx.compose.ui:ui-util:{strictly 1.6.1})
+|    |         |         |         +--- androidx.compose:compose-bom:2024.02.00 (*)
+|    |         |         |         +--- androidx.compose.ui:ui-tooling-android:1.6.1 (*)
+|    |         |         |         +--- androidx.compose.ui:ui-unit-android:1.6.1
+|    |         |         |         |    +--- debugCompileClasspath (requested androidx.compose.ui:ui-unit-android:{strictly 1.6.1})
+|    |         |         |         |    +--- androidx.compose:compose-bom:2024.02.00 (*)
+|    |         |         |         |    \--- androidx.compose.ui:ui-unit:1.6.1
+|    |         |         |         |         +--- debugCompileClasspath (requested androidx.compose.ui:ui-unit:{strictly 1.6.1})
+|    |         |         |         |         +--- androidx.compose:compose-bom:2024.02.00 (*)
+|    |         |         |         |         +--- androidx.compose.ui:ui-tooling-android:1.6.1 (*)
+|    |         |         |         |         +--- androidx.compose.ui:ui-util-android:1.6.1 (*)
+|    |         |         |         |         +--- androidx.compose.ui:ui-text-android:1.6.1
+|    |         |         |         |         |    +--- debugCompileClasspath (requested androidx.compose.ui:ui-text-android:{strictly 1.6.1})
+|    |         |         |         |         |    +--- androidx.compose:compose-bom:2024.02.00 (*)
+|    |         |         |         |         |    \--- androidx.compose.ui:ui-text:1.6.1
+|    |         |         |         |         |         +--- debugCompileClasspath (requested androidx.compose.ui:ui-text:{strictly 1.6.1})
+|    |         |         |         |         |         +--- androidx.compose:compose-bom:2024.02.00 (*)
+|    |         |         |         |         |         +--- androidx.compose.ui:ui-tooling-android:1.6.1 (*)
+|    |         |         |         |         |         +--- androidx.compose.material3:material3-android:1.2.0 (requested androidx.compose.ui:ui-text:1.6.0)
+|    |         |         |         |         |         |    +--- debugCompileClasspath (requested androidx.compose.material3:material3-android:{strictly 1.2.0})
+|    |         |         |         |         |         |    +--- androidx.compose:compose-bom:2024.02.00 (*)
+|    |         |         |         |         |         |    \--- androidx.compose.material3:material3:1.2.0
+|    |         |         |         |         |         |         +--- debugCompileClasspath (requested androidx.compose.material3:material3)
+|    |         |         |         |         |         |         \--- androidx.compose:compose-bom:2024.02.00 (*)
+|    |         |         |         |         |         +--- androidx.compose.ui:ui-util-android:1.6.1 (*)
+|    |         |         |         |         |         +--- androidx.compose.ui:ui-unit-android:1.6.1 (*)
+|    |         |         |         |         |         +--- androidx.compose.ui:ui-geometry-android:1.6.1
+|    |         |         |         |         |         |    +--- debugCompileClasspath (requested androidx.compose.ui:ui-geometry-android:{strictly 1.6.1})
+|    |         |         |         |         |         |    +--- androidx.compose:compose-bom:2024.02.00 (*)
+|    |         |         |         |         |         |    \--- androidx.compose.ui:ui-geometry:1.6.1
+|    |         |         |         |         |         |         +--- debugCompileClasspath (requested androidx.compose.ui:ui-geometry:{strictly 1.6.1})
+|    |         |         |         |         |         |         +--- androidx.compose:compose-bom:2024.02.00 (*)
+|    |         |         |         |         |         |         +--- androidx.compose.ui:ui-tooling-android:1.6.1 (*)
+|    |         |         |         |         |         |         +--- androidx.compose.ui:ui-util-android:1.6.1 (*)
+|    |         |         |         |         |         |         +--- androidx.compose.ui:ui-unit-android:1.6.1 (*)
+|    |         |         |         |         |         |         +--- androidx.compose.ui:ui-text-android:1.6.1 (*)
+|    |         |         |         |         |         |         +--- androidx.compose.animation:animation-android:1.6.1
+|    |         |         |         |         |         |         |    +--- debugCompileClasspath (requested androidx.compose.animation:animation-android:{strictly 1.6.1})
+|    |         |         |         |         |         |         |    +--- androidx.compose:compose-bom:2024.02.00 (*)
+|    |         |         |         |         |         |         |    \--- androidx.compose.animation:animation:1.6.1
+|    |         |         |         |         |         |         |         +--- debugCompileClasspath (requested androidx.compose.animation:animation:{strictly 1.6.1})
+|    |         |         |         |         |         |         |         +--- androidx.compose:compose-bom:2024.02.00 (*)
+|    |         |         |         |         |         |         |         +--- androidx.compose.foundation:foundation-android:1.6.1
+|    |         |         |         |         |         |         |         |    +--- debugCompileClasspath (requested androidx.compose.foundation:foundation-android:{strictly 1.6.1})
+|    |         |         |         |         |         |         |         |    +--- androidx.compose:compose-bom:2024.02.00 (*)
+|    |         |         |         |         |         |         |         |    \--- androidx.compose.foundation:foundation:1.6.1
+|    |         |         |         |         |         |         |         |         +--- debugCompileClasspath (requested androidx.compose.foundation:foundation:{strictly 1.6.1})
+|    |         |         |         |         |         |         |         |         +--- androidx.compose:compose-bom:2024.02.00 (*)
+|    |         |         |         |         |         |         |         |         +--- androidx.compose.material3:material3-android:1.2.0 (requested androidx.compose.foundation:foundation:1.6.0) (*)
+|    |         |         |         |         |         |         |         |         +--- androidx.compose.foundation:foundation-layout-android:1.6.1
+|    |         |         |         |         |         |         |         |         |    +--- debugCompileClasspath (requested androidx.compose.foundation:foundation-layout-android:{strictly 1.6.1})
+|    |         |         |         |         |         |         |         |         |    +--- androidx.compose:compose-bom:2024.02.00 (*)
+|    |         |         |         |         |         |         |         |         |    \--- androidx.compose.foundation:foundation-layout:1.6.1
+|    |         |         |         |         |         |         |         |         |         +--- debugCompileClasspath (requested androidx.compose.foundation:foundation-layout:{strictly 1.6.1})
+|    |         |         |         |         |         |         |         |         |         +--- androidx.compose:compose-bom:2024.02.00 (*)
+|    |         |         |         |         |         |         |         |         |         +--- androidx.compose.material3:material3-android:1.2.0 (requested androidx.compose.foundation:foundation-layout:1.6.0) (*)
+|    |         |         |         |         |         |         |         |         |         +--- androidx.compose.foundation:foundation-android:1.6.1 (*)
+|    |         |         |         |         |         |         |         |         |         \--- androidx.compose.animation:animation-android:1.6.1 (*)
+|    |         |         |         |         |         |         |         |         \--- androidx.compose.material:material-ripple-android:1.6.1
+|    |         |         |         |         |         |         |         |              +--- debugCompileClasspath (requested androidx.compose.material:material-ripple-android:{strictly 1.6.1})
+|    |         |         |         |         |         |         |         |              +--- androidx.compose:compose-bom:2024.02.00 (*)
+|    |         |         |         |         |         |         |         |              \--- androidx.compose.material:material-ripple:1.6.1
+|    |         |         |         |         |         |         |         |                   +--- debugCompileClasspath (requested androidx.compose.material:material-ripple:{strictly 1.6.1})
+|    |         |         |         |         |         |         |         |                   +--- androidx.compose:compose-bom:2024.02.00 (*)
+|    |         |         |         |         |         |         |         |                   +--- androidx.compose.material3:material3-android:1.2.0 (requested androidx.compose.material:material-ripple:1.6.0) (*)
+|    |         |         |         |         |         |         |         |                   \--- androidx.compose.material:material-icons-core-android:1.6.1
+|    |         |         |         |         |         |         |         |                        +--- debugCompileClasspath (requested androidx.compose.material:material-icons-core-android:{strictly 1.6.1})
+|    |         |         |         |         |         |         |         |                        +--- androidx.compose:compose-bom:2024.02.00 (*)
+|    |         |         |         |         |         |         |         |                        \--- androidx.compose.material:material-icons-core:1.6.1
+|    |         |         |         |         |         |         |         |                             +--- debugCompileClasspath (requested androidx.compose.material:material-icons-core:{strictly 1.6.1})
+|    |         |         |         |         |         |         |         |                             +--- androidx.compose:compose-bom:2024.02.00 (*)
+|    |         |         |         |         |         |         |         |                             +--- androidx.compose.material3:material3-android:1.2.0 (requested androidx.compose.material:material-icons-core:1.6.0) (*)
+|    |         |         |         |         |         |         |         |                             \--- androidx.compose.material:material-ripple-android:1.6.1 (*)
+|    |         |         |         |         |         |         |         \--- androidx.compose.animation:animation-core-android:1.6.1
+|    |         |         |         |         |         |         |              +--- debugCompileClasspath (requested androidx.compose.animation:animation-core-android:{strictly 1.6.1})
+|    |         |         |         |         |         |         |              +--- androidx.compose:compose-bom:2024.02.00 (*)
+|    |         |         |         |         |         |         |              \--- androidx.compose.animation:animation-core:1.6.1
+|    |         |         |         |         |         |         |                   +--- debugCompileClasspath (requested androidx.compose.animation:animation-core:{strictly 1.6.1})
+|    |         |         |         |         |         |         |                   +--- androidx.compose:compose-bom:2024.02.00 (*)
+|    |         |         |         |         |         |         |                   \--- androidx.compose.animation:animation-android:1.6.1 (*)
+|    |         |         |         |         |         |         +--- androidx.compose.ui:ui-tooling-data-android:1.6.1
+|    |         |         |         |         |         |         |    +--- debugCompileClasspath (requested androidx.compose.ui:ui-tooling-data-android:{strictly 1.6.1})
+|    |         |         |         |         |         |         |    +--- androidx.compose:compose-bom:2024.02.00 (*)
+|    |         |         |         |         |         |         |    \--- androidx.compose.ui:ui-tooling-data:1.6.1
+|    |         |         |         |         |         |         |         +--- debugCompileClasspath (requested androidx.compose.ui:ui-tooling-data:{strictly 1.6.1})
+|    |         |         |         |         |         |         |         +--- androidx.compose:compose-bom:2024.02.00 (*)
+|    |         |         |         |         |         |         |         +--- androidx.compose.ui:ui-tooling-android:1.6.1 (*)
+|    |         |         |         |         |         |         |         +--- androidx.compose.ui:ui-util-android:1.6.1 (*)
+|    |         |         |         |         |         |         |         +--- androidx.compose.ui:ui-unit-android:1.6.1 (*)
+|    |         |         |         |         |         |         |         +--- androidx.compose.ui:ui-text-android:1.6.1 (*)
+|    |         |         |         |         |         |         |         +--- androidx.compose.ui:ui-geometry-android:1.6.1 (*)
+|    |         |         |         |         |         |         |         +--- androidx.compose.ui:ui-tooling-preview-android:1.6.1
+|    |         |         |         |         |         |         |         |    +--- debugCompileClasspath (requested androidx.compose.ui:ui-tooling-preview-android:{strictly 1.6.1})
+|    |         |         |         |         |         |         |         |    +--- androidx.compose:compose-bom:2024.02.00 (*)
+|    |         |         |         |         |         |         |         |    \--- androidx.compose.ui:ui-tooling-preview:1.6.1
+|    |         |         |         |         |         |         |         |         +--- debugCompileClasspath (requested androidx.compose.ui:ui-tooling-preview)
+|    |         |         |         |         |         |         |         |         +--- androidx.compose:compose-bom:2024.02.00 (*)
+|    |         |         |         |         |         |         |         |         +--- androidx.compose.ui:ui-tooling-android:1.6.1 (*)
+|    |         |         |         |         |         |         |         |         +--- androidx.compose.ui:ui-util-android:1.6.1 (*)
+|    |         |         |         |         |         |         |         |         +--- androidx.compose.ui:ui-unit-android:1.6.1 (*)
+|    |         |         |         |         |         |         |         |         +--- androidx.compose.ui:ui-text-android:1.6.1 (*)
+|    |         |         |         |         |         |         |         |         +--- androidx.compose.ui:ui-geometry-android:1.6.1 (*)
+|    |         |         |         |         |         |         |         |         +--- androidx.compose.ui:ui-tooling-data-android:1.6.1 (*)
+|    |         |         |         |         |         |         |         |         +--- androidx.compose.ui:ui-graphics-android:1.6.1
+|    |         |         |         |         |         |         |         |         |    +--- debugCompileClasspath (requested androidx.compose.ui:ui-graphics-android:{strictly 1.6.1})
+|    |         |         |         |         |         |         |         |         |    +--- androidx.compose:compose-bom:2024.02.00 (*)
+|    |         |         |         |         |         |         |         |         |    \--- androidx.compose.ui:ui-graphics:1.6.1
+|    |         |         |         |         |         |         |         |         |         +--- debugCompileClasspath (requested androidx.compose.ui:ui-graphics)
+|    |         |         |         |         |         |         |         |         |         +--- androidx.compose:compose-bom:2024.02.00 (*)
+|    |         |         |         |         |         |         |         |         |         +--- androidx.compose.ui:ui-tooling-android:1.6.1 (*)
+|    |         |         |         |         |         |         |         |         |         +--- androidx.compose.material3:material3-android:1.2.0 (requested androidx.compose.ui:ui-graphics:1.6.0) (*)
+|    |         |         |         |         |         |         |         |         |         +--- androidx.compose.ui:ui-util-android:1.6.1 (*)
+|    |         |         |         |         |         |         |         |         |         +--- androidx.compose.ui:ui-unit-android:1.6.1 (*)
+|    |         |         |         |         |         |         |         |         |         +--- androidx.compose.ui:ui-text-android:1.6.1 (*)
+|    |         |         |         |         |         |         |         |         |         +--- androidx.compose.ui:ui-geometry-android:1.6.1 (*)
+|    |         |         |         |         |         |         |         |         |         +--- androidx.compose.ui:ui-tooling-data-android:1.6.1 (*)
+|    |         |         |         |         |         |         |         |         |         +--- androidx.compose.ui:ui-tooling-preview-android:1.6.1 (*)
+|    |         |         |         |         |         |         |         |         |         \--- androidx.compose.ui:ui-android:1.6.1
+|    |         |         |         |         |         |         |         |         |              +--- debugCompileClasspath (requested androidx.compose.ui:ui-android:{strictly 1.6.1})
+|    |         |         |         |         |         |         |         |         |              +--- androidx.compose:compose-bom:2024.02.00 (*)
+|    |         |         |         |         |         |         |         |         |              \--- androidx.compose.ui:ui:1.6.1
+|    |         |         |         |         |         |         |         |         |                   +--- debugCompileClasspath (requested androidx.compose.ui:ui)
+|    |         |         |         |         |         |         |         |         |                   +--- androidx.compose:compose-bom:2024.02.00 (*)
+|    |         |         |         |         |         |         |         |         |                   +--- androidx.activity:activity-compose:1.8.2 (requested androidx.compose.ui:ui:1.0.1) (*)
+|    |         |         |         |         |         |         |         |         |                   +--- androidx.compose.ui:ui-tooling-android:1.6.1 (*)
+|    |         |         |         |         |         |         |         |         |                   +--- androidx.compose.ui:ui-util-android:1.6.1 (*)
+|    |         |         |         |         |         |         |         |         |                   +--- androidx.compose.ui:ui-unit-android:1.6.1 (*)
+|    |         |         |         |         |         |         |         |         |                   +--- androidx.compose.ui:ui-text-android:1.6.1 (*)
+|    |         |         |         |         |         |         |         |         |                   +--- androidx.compose.foundation:foundation-layout-android:1.6.1 (*)
+|    |         |         |         |         |         |         |         |         |                   +--- androidx.compose.material:material-icons-core-android:1.6.1 (*)
+|    |         |         |         |         |         |         |         |         |                   +--- androidx.compose.foundation:foundation-android:1.6.1 (*)
+|    |         |         |         |         |         |         |         |         |                   +--- androidx.compose.animation:animation-android:1.6.1 (*)
+|    |         |         |         |         |         |         |         |         |                   +--- androidx.compose.ui:ui-geometry-android:1.6.1 (*)
+|    |         |         |         |         |         |         |         |         |                   +--- androidx.compose.ui:ui-tooling-data-android:1.6.1 (*)
+|    |         |         |         |         |         |         |         |         |                   +--- androidx.compose.ui:ui-tooling-preview-android:1.6.1 (*)
+|    |         |         |         |         |         |         |         |         |                   \--- androidx.compose.ui:ui-graphics-android:1.6.1 (*)
+|    |         |         |         |         |         |         |         |         \--- androidx.compose.ui:ui-android:1.6.1 (*)
+|    |         |         |         |         |         |         |         +--- androidx.compose.ui:ui-graphics-android:1.6.1 (*)
+|    |         |         |         |         |         |         |         \--- androidx.compose.ui:ui-android:1.6.1 (*)
+|    |         |         |         |         |         |         +--- androidx.compose.ui:ui-tooling-preview-android:1.6.1 (*)
+|    |         |         |         |         |         |         +--- androidx.compose.ui:ui-graphics-android:1.6.1 (*)
+|    |         |         |         |         |         |         \--- androidx.compose.ui:ui-android:1.6.1 (*)
+|    |         |         |         |         |         +--- androidx.compose.ui:ui-tooling-data-android:1.6.1 (*)
+|    |         |         |         |         |         +--- androidx.compose.ui:ui-tooling-preview-android:1.6.1 (*)
+|    |         |         |         |         |         +--- androidx.compose.ui:ui-graphics-android:1.6.1 (*)
+|    |         |         |         |         |         \--- androidx.compose.ui:ui-android:1.6.1 (*)
+|    |         |         |         |         +--- androidx.compose.ui:ui-geometry-android:1.6.1 (*)
+|    |         |         |         |         +--- androidx.compose.ui:ui-tooling-data-android:1.6.1 (*)
+|    |         |         |         |         +--- androidx.compose.ui:ui-tooling-preview-android:1.6.1 (*)
+|    |         |         |         |         +--- androidx.compose.ui:ui-graphics-android:1.6.1 (*)
+|    |         |         |         |         \--- androidx.compose.ui:ui-android:1.6.1 (*)
+|    |         |         |         +--- androidx.compose.ui:ui-text-android:1.6.1 (*)
+|    |         |         |         +--- androidx.compose.ui:ui-geometry-android:1.6.1 (*)
+|    |         |         |         +--- androidx.compose.ui:ui-tooling-data-android:1.6.1 (*)
+|    |         |         |         +--- androidx.compose.ui:ui-tooling-preview-android:1.6.1 (*)
+|    |         |         |         +--- androidx.compose.ui:ui-graphics-android:1.6.1 (*)
+|    |         |         |         \--- androidx.compose.ui:ui-android:1.6.1 (*)
+|    |         |         +--- androidx.compose.ui:ui-unit-android:1.6.1 (*)
+|    |         |         +--- androidx.compose.ui:ui-text-android:1.6.1 (*)
+|    |         |         +--- androidx.compose.ui:ui-geometry-android:1.6.1 (*)
+|    |         |         +--- androidx.compose.ui:ui-tooling-data-android:1.6.1 (*)
+|    |         |         +--- androidx.compose.ui:ui-tooling-preview-android:1.6.1 (*)
+|    |         |         +--- androidx.compose.ui:ui-graphics-android:1.6.1 (*)
+|    |         |         \--- androidx.compose.ui:ui-android:1.6.1 (*)
+|    |         +--- androidx.compose.material3:material3-android:1.2.0 (requested androidx.compose.runtime:runtime:1.6.0) (*)
+|    |         +--- androidx.compose.material:material-ripple-android:1.6.1 (*)
+|    |         +--- androidx.compose.foundation:foundation-android:1.6.1 (*)
+|    |         +--- androidx.compose.animation:animation-android:1.6.1 (*)
+|    |         +--- androidx.compose.ui:ui-tooling-data-android:1.6.1 (*)
+|    |         +--- androidx.compose.ui:ui-tooling-preview-android:1.6.1 (*)
+|    |         \--- androidx.compose.runtime:runtime-saveable-android:1.6.1
+|    |              +--- debugCompileClasspath (requested androidx.compose.runtime:runtime-saveable-android:{strictly 1.6.1})
+|    |              +--- androidx.compose:compose-bom:2024.02.00 (*)
+|    |              \--- androidx.compose.runtime:runtime-saveable:1.6.1
+|    |                   +--- debugCompileClasspath (requested androidx.compose.runtime:runtime-saveable:{strictly 1.6.1})
+|    |                   +--- androidx.compose:compose-bom:2024.02.00 (*)
+|    |                   +--- androidx.activity:activity-compose:1.8.2 (requested androidx.compose.runtime:runtime-saveable:1.0.1) (*)
+|    |                   +--- androidx.compose.ui:ui-android:1.6.1 (*)
+|    |                   \--- androidx.compose.runtime:runtime-android:1.6.1 (*)
+|    \--- org.jetbrains.kotlinx:kotlinx-coroutines-bom:1.8.1
+|         +--- debugCompileClasspath (requested org.jetbrains.kotlinx:kotlinx-coroutines-bom:{strictly 1.8.1})
+|         +--- org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm:1.8.1
+|         |    +--- debugCompileClasspath (requested org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm:{strictly 1.8.1})
+|         |    +--- org.jetbrains.kotlinx:kotlinx-coroutines-core:1.8.1
+|         |    |    +--- debugCompileClasspath (requested org.jetbrains.kotlinx:kotlinx-coroutines-core:{strictly 1.8.1})
+|         |    |    +--- androidx.compose.animation:animation-core-android:1.6.1 (requested org.jetbrains.kotlinx:kotlinx-coroutines-core:1.7.1) (*)
+|         |    |    +--- androidx.lifecycle:lifecycle-livedata:2.7.0 (requested org.jetbrains.kotlinx:kotlinx-coroutines-core:1.7.1) (*)
+|         |    |    +--- androidx.lifecycle:lifecycle-common:2.7.0 (requested org.jetbrains.kotlinx:kotlinx-coroutines-core:1.7.1) (*)
+|         |    |    +--- androidx.room:room-runtime-android:2.8.4 (*)
+|         |    |    +--- androidx.compose.runtime:runtime-android:1.6.1 (requested org.jetbrains.kotlinx:kotlinx-coroutines-core:1.7.1) (*)
+|         |    |    +--- org.jetbrains.kotlinx:kotlinx-coroutines-bom:1.8.1 (*)
+|         |    |    \--- org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1 (*)
+|         |    \--- org.jetbrains.kotlinx:kotlinx-coroutines-bom:1.8.1 (*)
+|         \--- org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1 (*)
+\--- org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm:1.8.1 (*)
+
+org.jetbrains.kotlin:kotlin-stdlib:1.9.22 -> 2.1.20
+\--- debugCompileClasspath
+
+org.jetbrains.kotlin:kotlin-stdlib:1.9.24 -> 2.1.20
++--- androidx.annotation:annotation-jvm:1.9.1
+|    +--- debugCompileClasspath (requested androidx.annotation:annotation-jvm:{strictly 1.9.1})
+|    \--- androidx.annotation:annotation:1.9.1
+|         +--- debugCompileClasspath (requested androidx.annotation:annotation:{strictly 1.9.1})
+|         +--- androidx.activity:activity:1.8.2 (requested androidx.annotation:annotation:1.1.0)
+|         |    +--- debugCompileClasspath (requested androidx.activity:activity:{strictly 1.8.2})
+|         |    +--- androidx.activity:activity-ktx:1.8.2
+|         |    |    +--- debugCompileClasspath (requested androidx.activity:activity-ktx:{strictly 1.8.2})
+|         |    |    +--- androidx.activity:activity:1.8.2 (*)
+|         |    |    \--- androidx.activity:activity-compose:1.8.2
+|         |    |         +--- debugCompileClasspath
+|         |    |         +--- androidx.activity:activity:1.8.2 (*)
+|         |    |         \--- androidx.activity:activity-ktx:1.8.2 (*)
+|         |    \--- androidx.activity:activity-compose:1.8.2 (*)
+|         +--- androidx.compose.ui:ui-tooling-android:1.6.1 (requested androidx.annotation:annotation:1.1.0)
+|         |    +--- debugCompileClasspath (requested androidx.compose.ui:ui-tooling-android:{strictly 1.6.1})
+|         |    +--- androidx.compose:compose-bom:2024.02.00
+|         |    |    \--- debugCompileClasspath
+|         |    \--- androidx.compose.ui:ui-tooling:1.6.1
+|         |         +--- debugCompileClasspath (requested androidx.compose.ui:ui-tooling)
+|         |         +--- androidx.compose:compose-bom:2024.02.00 (*)
+|         |         +--- androidx.compose.ui:ui-util-android:1.6.1
+|         |         |    +--- debugCompileClasspath (requested androidx.compose.ui:ui-util-android:{strictly 1.6.1})
+|         |         |    +--- androidx.compose:compose-bom:2024.02.00 (*)
+|         |         |    \--- androidx.compose.ui:ui-util:1.6.1
+|         |         |         +--- debugCompileClasspath (requested androidx.compose.ui:ui-util:{strictly 1.6.1})
+|         |         |         +--- androidx.compose:compose-bom:2024.02.00 (*)
+|         |         |         +--- androidx.compose.ui:ui-tooling-android:1.6.1 (*)
+|         |         |         +--- androidx.compose.ui:ui-unit-android:1.6.1
+|         |         |         |    +--- debugCompileClasspath (requested androidx.compose.ui:ui-unit-android:{strictly 1.6.1})
+|         |         |         |    +--- androidx.compose:compose-bom:2024.02.00 (*)
+|         |         |         |    \--- androidx.compose.ui:ui-unit:1.6.1
+|         |         |         |         +--- debugCompileClasspath (requested androidx.compose.ui:ui-unit:{strictly 1.6.1})
+|         |         |         |         +--- androidx.compose:compose-bom:2024.02.00 (*)
+|         |         |         |         +--- androidx.compose.ui:ui-tooling-android:1.6.1 (*)
+|         |         |         |         +--- androidx.compose.ui:ui-util-android:1.6.1 (*)
+|         |         |         |         +--- androidx.compose.ui:ui-text-android:1.6.1
+|         |         |         |         |    +--- debugCompileClasspath (requested androidx.compose.ui:ui-text-android:{strictly 1.6.1})
+|         |         |         |         |    +--- androidx.compose:compose-bom:2024.02.00 (*)
+|         |         |         |         |    \--- androidx.compose.ui:ui-text:1.6.1
+|         |         |         |         |         +--- debugCompileClasspath (requested androidx.compose.ui:ui-text:{strictly 1.6.1})
+|         |         |         |         |         +--- androidx.compose:compose-bom:2024.02.00 (*)
+|         |         |         |         |         +--- androidx.compose.ui:ui-tooling-android:1.6.1 (*)
+|         |         |         |         |         +--- androidx.compose.material3:material3-android:1.2.0 (requested androidx.compose.ui:ui-text:1.6.0)
+|         |         |         |         |         |    +--- debugCompileClasspath (requested androidx.compose.material3:material3-android:{strictly 1.2.0})
+|         |         |         |         |         |    +--- androidx.compose:compose-bom:2024.02.00 (*)
+|         |         |         |         |         |    \--- androidx.compose.material3:material3:1.2.0
+|         |         |         |         |         |         +--- debugCompileClasspath (requested androidx.compose.material3:material3)
+|         |         |         |         |         |         \--- androidx.compose:compose-bom:2024.02.00 (*)
+|         |         |         |         |         +--- androidx.compose.ui:ui-util-android:1.6.1 (*)
+|         |         |         |         |         +--- androidx.compose.ui:ui-unit-android:1.6.1 (*)
+|         |         |         |         |         +--- androidx.compose.ui:ui-geometry-android:1.6.1
+|         |         |         |         |         |    +--- debugCompileClasspath (requested androidx.compose.ui:ui-geometry-android:{strictly 1.6.1})
+|         |         |         |         |         |    +--- androidx.compose:compose-bom:2024.02.00 (*)
+|         |         |         |         |         |    \--- androidx.compose.ui:ui-geometry:1.6.1
+|         |         |         |         |         |         +--- debugCompileClasspath (requested androidx.compose.ui:ui-geometry:{strictly 1.6.1})
+|         |         |         |         |         |         +--- androidx.compose:compose-bom:2024.02.00 (*)
+|         |         |         |         |         |         +--- androidx.compose.ui:ui-tooling-android:1.6.1 (*)
+|         |         |         |         |         |         +--- androidx.compose.ui:ui-util-android:1.6.1 (*)
+|         |         |         |         |         |         +--- androidx.compose.ui:ui-unit-android:1.6.1 (*)
+|         |         |         |         |         |         +--- androidx.compose.ui:ui-text-android:1.6.1 (*)
+|         |         |         |         |         |         +--- androidx.compose.animation:animation-android:1.6.1
+|         |         |         |         |         |         |    +--- debugCompileClasspath (requested androidx.compose.animation:animation-android:{strictly 1.6.1})
+|         |         |         |         |         |         |    +--- androidx.compose:compose-bom:2024.02.00 (*)
+|         |         |         |         |         |         |    \--- androidx.compose.animation:animation:1.6.1
+|         |         |         |         |         |         |         +--- debugCompileClasspath (requested androidx.compose.animation:animation:{strictly 1.6.1})
+|         |         |         |         |         |         |         +--- androidx.compose:compose-bom:2024.02.00 (*)
+|         |         |         |         |         |         |         +--- androidx.compose.foundation:foundation-android:1.6.1
+|         |         |         |         |         |         |         |    +--- debugCompileClasspath (requested androidx.compose.foundation:foundation-android:{strictly 1.6.1})
+|         |         |         |         |         |         |         |    +--- androidx.compose:compose-bom:2024.02.00 (*)
+|         |         |         |         |         |         |         |    \--- androidx.compose.foundation:foundation:1.6.1
+|         |         |         |         |         |         |         |         +--- debugCompileClasspath (requested androidx.compose.foundation:foundation:{strictly 1.6.1})
+|         |         |         |         |         |         |         |         +--- androidx.compose:compose-bom:2024.02.00 (*)
+|         |         |         |         |         |         |         |         +--- androidx.compose.material3:material3-android:1.2.0 (requested androidx.compose.foundation:foundation:1.6.0) (*)
+|         |         |         |         |         |         |         |         +--- androidx.compose.foundation:foundation-layout-android:1.6.1
+|         |         |         |         |         |         |         |         |    +--- debugCompileClasspath (requested androidx.compose.foundation:foundation-layout-android:{strictly 1.6.1})
+|         |         |         |         |         |         |         |         |    +--- androidx.compose:compose-bom:2024.02.00 (*)
+|         |         |         |         |         |         |         |         |    \--- androidx.compose.foundation:foundation-layout:1.6.1
+|         |         |         |         |         |         |         |         |         +--- debugCompileClasspath (requested androidx.compose.foundation:foundation-layout:{strictly 1.6.1})
+|         |         |         |         |         |         |         |         |         +--- androidx.compose:compose-bom:2024.02.00 (*)
+|         |         |         |         |         |         |         |         |         +--- androidx.compose.material3:material3-android:1.2.0 (requested androidx.compose.foundation:foundation-layout:1.6.0) (*)
+|         |         |         |         |         |         |         |         |         +--- androidx.compose.foundation:foundation-android:1.6.1 (*)
+|         |         |         |         |         |         |         |         |         \--- androidx.compose.animation:animation-android:1.6.1 (*)
+|         |         |         |         |         |         |         |         \--- androidx.compose.material:material-ripple-android:1.6.1
+|         |         |         |         |         |         |         |              +--- debugCompileClasspath (requested androidx.compose.material:material-ripple-android:{strictly 1.6.1})
+|         |         |         |         |         |         |         |              +--- androidx.compose:compose-bom:2024.02.00 (*)
+|         |         |         |         |         |         |         |              \--- androidx.compose.material:material-ripple:1.6.1
+|         |         |         |         |         |         |         |                   +--- debugCompileClasspath (requested androidx.compose.material:material-ripple:{strictly 1.6.1})
+|         |         |         |         |         |         |         |                   +--- androidx.compose:compose-bom:2024.02.00 (*)
+|         |         |         |         |         |         |         |                   +--- androidx.compose.material3:material3-android:1.2.0 (requested androidx.compose.material:material-ripple:1.6.0) (*)
+|         |         |         |         |         |         |         |                   \--- androidx.compose.material:material-icons-core-android:1.6.1
+|         |         |         |         |         |         |         |                        +--- debugCompileClasspath (requested androidx.compose.material:material-icons-core-android:{strictly 1.6.1})
+|         |         |         |         |         |         |         |                        +--- androidx.compose:compose-bom:2024.02.00 (*)
+|         |         |         |         |         |         |         |                        \--- androidx.compose.material:material-icons-core:1.6.1
+|         |         |         |         |         |         |         |                             +--- debugCompileClasspath (requested androidx.compose.material:material-icons-core:{strictly 1.6.1})
+|         |         |         |         |         |         |         |                             +--- androidx.compose:compose-bom:2024.02.00 (*)
+|         |         |         |         |         |         |         |                             +--- androidx.compose.material3:material3-android:1.2.0 (requested androidx.compose.material:material-icons-core:1.6.0) (*)
+|         |         |         |         |         |         |         |                             \--- androidx.compose.material:material-ripple-android:1.6.1 (*)
+|         |         |         |         |         |         |         \--- androidx.compose.animation:animation-core-android:1.6.1
+|         |         |         |         |         |         |              +--- debugCompileClasspath (requested androidx.compose.animation:animation-core-android:{strictly 1.6.1})
+|         |         |         |         |         |         |              +--- androidx.compose:compose-bom:2024.02.00 (*)
+|         |         |         |         |         |         |              \--- androidx.compose.animation:animation-core:1.6.1
+|         |         |         |         |         |         |                   +--- debugCompileClasspath (requested androidx.compose.animation:animation-core:{strictly 1.6.1})
+|         |         |         |         |         |         |                   +--- androidx.compose:compose-bom:2024.02.00 (*)
+|         |         |         |         |         |         |                   \--- androidx.compose.animation:animation-android:1.6.1 (*)
+|         |         |         |         |         |         +--- androidx.compose.ui:ui-tooling-data-android:1.6.1
+|         |         |         |         |         |         |    +--- debugCompileClasspath (requested androidx.compose.ui:ui-tooling-data-android:{strictly 1.6.1})
+|         |         |         |         |         |         |    +--- androidx.compose:compose-bom:2024.02.00 (*)
+|         |         |         |         |         |         |    \--- androidx.compose.ui:ui-tooling-data:1.6.1
+|         |         |         |         |         |         |         +--- debugCompileClasspath (requested androidx.compose.ui:ui-tooling-data:{strictly 1.6.1})
+|         |         |         |         |         |         |         +--- androidx.compose:compose-bom:2024.02.00 (*)
+|         |         |         |         |         |         |         +--- androidx.compose.ui:ui-tooling-android:1.6.1 (*)
+|         |         |         |         |         |         |         +--- androidx.compose.ui:ui-util-android:1.6.1 (*)
+|         |         |         |         |         |         |         +--- androidx.compose.ui:ui-unit-android:1.6.1 (*)
+|         |         |         |         |         |         |         +--- androidx.compose.ui:ui-text-android:1.6.1 (*)
+|         |         |         |         |         |         |         +--- androidx.compose.ui:ui-geometry-android:1.6.1 (*)
+|         |         |         |         |         |         |         +--- androidx.compose.ui:ui-tooling-preview-android:1.6.1
+|         |         |         |         |         |         |         |    +--- debugCompileClasspath (requested androidx.compose.ui:ui-tooling-preview-android:{strictly 1.6.1})
+|         |         |         |         |         |         |         |    +--- androidx.compose:compose-bom:2024.02.00 (*)
+|         |         |         |         |         |         |         |    \--- androidx.compose.ui:ui-tooling-preview:1.6.1
+|         |         |         |         |         |         |         |         +--- debugCompileClasspath (requested androidx.compose.ui:ui-tooling-preview)
+|         |         |         |         |         |         |         |         +--- androidx.compose:compose-bom:2024.02.00 (*)
+|         |         |         |         |         |         |         |         +--- androidx.compose.ui:ui-tooling-android:1.6.1 (*)
+|         |         |         |         |         |         |         |         +--- androidx.compose.ui:ui-util-android:1.6.1 (*)
+|         |         |         |         |         |         |         |         +--- androidx.compose.ui:ui-unit-android:1.6.1 (*)
+|         |         |         |         |         |         |         |         +--- androidx.compose.ui:ui-text-android:1.6.1 (*)
+|         |         |         |         |         |         |         |         +--- androidx.compose.ui:ui-geometry-android:1.6.1 (*)
+|         |         |         |         |         |         |         |         +--- androidx.compose.ui:ui-tooling-data-android:1.6.1 (*)
+|         |         |         |         |         |         |         |         +--- androidx.compose.ui:ui-graphics-android:1.6.1
+|         |         |         |         |         |         |         |         |    +--- debugCompileClasspath (requested androidx.compose.ui:ui-graphics-android:{strictly 1.6.1})
+|         |         |         |         |         |         |         |         |    +--- androidx.compose:compose-bom:2024.02.00 (*)
+|         |         |         |         |         |         |         |         |    \--- androidx.compose.ui:ui-graphics:1.6.1
+|         |         |         |         |         |         |         |         |         +--- debugCompileClasspath (requested androidx.compose.ui:ui-graphics)
+|         |         |         |         |         |         |         |         |         +--- androidx.compose:compose-bom:2024.02.00 (*)
+|         |         |         |         |         |         |         |         |         +--- androidx.compose.ui:ui-tooling-android:1.6.1 (*)
+|         |         |         |         |         |         |         |         |         +--- androidx.compose.material3:material3-android:1.2.0 (requested androidx.compose.ui:ui-graphics:1.6.0) (*)
+|         |         |         |         |         |         |         |         |         +--- androidx.compose.ui:ui-util-android:1.6.1 (*)
+|         |         |         |         |         |         |         |         |         +--- androidx.compose.ui:ui-unit-android:1.6.1 (*)
+|         |         |         |         |         |         |         |         |         +--- androidx.compose.ui:ui-text-android:1.6.1 (*)
+|         |         |         |         |         |         |         |         |         +--- androidx.compose.ui:ui-geometry-android:1.6.1 (*)
+|         |         |         |         |         |         |         |         |         +--- androidx.compose.ui:ui-tooling-data-android:1.6.1 (*)
+|         |         |         |         |         |         |         |         |         +--- androidx.compose.ui:ui-tooling-preview-android:1.6.1 (*)
+|         |         |         |         |         |         |         |         |         \--- androidx.compose.ui:ui-android:1.6.1
+|         |         |         |         |         |         |         |         |              +--- debugCompileClasspath (requested androidx.compose.ui:ui-android:{strictly 1.6.1})
+|         |         |         |         |         |         |         |         |              +--- androidx.compose:compose-bom:2024.02.00 (*)
+|         |         |         |         |         |         |         |         |              \--- androidx.compose.ui:ui:1.6.1
+|         |         |         |         |         |         |         |         |                   +--- debugCompileClasspath (requested androidx.compose.ui:ui)
+|         |         |         |         |         |         |         |         |                   +--- androidx.compose:compose-bom:2024.02.00 (*)
+|         |         |         |         |         |         |         |         |                   +--- androidx.activity:activity-compose:1.8.2 (requested androidx.compose.ui:ui:1.0.1) (*)
+|         |         |         |         |         |         |         |         |                   +--- androidx.compose.ui:ui-tooling-android:1.6.1 (*)
+|         |         |         |         |         |         |         |         |                   +--- androidx.compose.ui:ui-util-android:1.6.1 (*)
+|         |         |         |         |         |         |         |         |                   +--- androidx.compose.ui:ui-unit-android:1.6.1 (*)
+|         |         |         |         |         |         |         |         |                   +--- androidx.compose.ui:ui-text-android:1.6.1 (*)
+|         |         |         |         |         |         |         |         |                   +--- androidx.compose.foundation:foundation-layout-android:1.6.1 (*)
+|         |         |         |         |         |         |         |         |                   +--- androidx.compose.material:material-icons-core-android:1.6.1 (*)
+|         |         |         |         |         |         |         |         |                   +--- androidx.compose.foundation:foundation-android:1.6.1 (*)
+|         |         |         |         |         |         |         |         |                   +--- androidx.compose.animation:animation-android:1.6.1 (*)
+|         |         |         |         |         |         |         |         |                   +--- androidx.compose.ui:ui-geometry-android:1.6.1 (*)
+|         |         |         |         |         |         |         |         |                   +--- androidx.compose.ui:ui-tooling-data-android:1.6.1 (*)
+|         |         |         |         |         |         |         |         |                   +--- androidx.compose.ui:ui-tooling-preview-android:1.6.1 (*)
+|         |         |         |         |         |         |         |         |                   \--- androidx.compose.ui:ui-graphics-android:1.6.1 (*)
+|         |         |         |         |         |         |         |         \--- androidx.compose.ui:ui-android:1.6.1 (*)
+|         |         |         |         |         |         |         +--- androidx.compose.ui:ui-graphics-android:1.6.1 (*)
+|         |         |         |         |         |         |         \--- androidx.compose.ui:ui-android:1.6.1 (*)
+|         |         |         |         |         |         +--- androidx.compose.ui:ui-tooling-preview-android:1.6.1 (*)
+|         |         |         |         |         |         +--- androidx.compose.ui:ui-graphics-android:1.6.1 (*)
+|         |         |         |         |         |         \--- androidx.compose.ui:ui-android:1.6.1 (*)
+|         |         |         |         |         +--- androidx.compose.ui:ui-tooling-data-android:1.6.1 (*)
+|         |         |         |         |         +--- androidx.compose.ui:ui-tooling-preview-android:1.6.1 (*)
+|         |         |         |         |         +--- androidx.compose.ui:ui-graphics-android:1.6.1 (*)
+|         |         |         |         |         \--- androidx.compose.ui:ui-android:1.6.1 (*)
+|         |         |         |         +--- androidx.compose.ui:ui-geometry-android:1.6.1 (*)
+|         |         |         |         +--- androidx.compose.ui:ui-tooling-data-android:1.6.1 (*)
+|         |         |         |         +--- androidx.compose.ui:ui-tooling-preview-android:1.6.1 (*)
+|         |         |         |         +--- androidx.compose.ui:ui-graphics-android:1.6.1 (*)
+|         |         |         |         \--- androidx.compose.ui:ui-android:1.6.1 (*)
+|         |         |         +--- androidx.compose.ui:ui-text-android:1.6.1 (*)
+|         |         |         +--- androidx.compose.ui:ui-geometry-android:1.6.1 (*)
+|         |         |         +--- androidx.compose.ui:ui-tooling-data-android:1.6.1 (*)
+|         |         |         +--- androidx.compose.ui:ui-tooling-preview-android:1.6.1 (*)
+|         |         |         +--- androidx.compose.ui:ui-graphics-android:1.6.1 (*)
+|         |         |         \--- androidx.compose.ui:ui-android:1.6.1 (*)
+|         |         +--- androidx.compose.ui:ui-unit-android:1.6.1 (*)
+|         |         +--- androidx.compose.ui:ui-text-android:1.6.1 (*)
+|         |         +--- androidx.compose.ui:ui-geometry-android:1.6.1 (*)
+|         |         +--- androidx.compose.ui:ui-tooling-data-android:1.6.1 (*)
+|         |         +--- androidx.compose.ui:ui-tooling-preview-android:1.6.1 (*)
+|         |         +--- androidx.compose.ui:ui-graphics-android:1.6.1 (*)
+|         |         \--- androidx.compose.ui:ui-android:1.6.1 (*)
+|         +--- androidx.compose.material3:material3-android:1.2.0 (requested androidx.annotation:annotation:1.1.0) (*)
+|         +--- androidx.compose.ui:ui-unit-android:1.6.1 (requested androidx.annotation:annotation:1.1.0) (*)
+|         +--- androidx.compose.ui:ui-text-android:1.6.1 (requested androidx.annotation:annotation:1.1.0) (*)
+|         +--- androidx.compose.foundation:foundation-layout-android:1.6.1 (requested androidx.annotation:annotation:1.1.0) (*)
+|         +--- androidx.compose.foundation:foundation-android:1.6.1 (requested androidx.annotation:annotation:1.1.0) (*)
+|         +--- androidx.compose.animation:animation-core-android:1.6.1 (requested androidx.annotation:annotation:1.1.0) (*)
+|         +--- androidx.compose.animation:animation-android:1.6.1 (requested androidx.annotation:annotation:1.1.0) (*)
+|         +--- androidx.compose.ui:ui-geometry-android:1.6.1 (requested androidx.annotation:annotation:1.1.0) (*)
+|         +--- androidx.compose.ui:ui-tooling-data-android:1.6.1 (requested androidx.annotation:annotation:1.1.0) (*)
+|         +--- androidx.compose.ui:ui-tooling-preview-android:1.6.1 (requested androidx.annotation:annotation:1.2.0) (*)
+|         +--- androidx.compose.ui:ui-graphics-android:1.6.1 (requested androidx.annotation:annotation:1.7.0) (*)
+|         +--- androidx.compose.ui:ui-android:1.6.1 (requested androidx.annotation:annotation:1.6.0) (*)
+|         +--- androidx.camera:camera-video:1.3.1 (requested androidx.annotation:annotation:1.2.0)
+|         |    +--- debugCompileClasspath (requested androidx.camera:camera-video:{strictly 1.3.1})
+|         |    +--- androidx.camera:camera-view:1.3.1
+|         |    |    +--- debugCompileClasspath (requested androidx.camera:camera-view:{strictly 1.3.1})
+|         |    |    +--- project :trustid-sdk-camera
+|         |    |    |    \--- project :trustid-sdk
+|         |    |    |         \--- debugCompileClasspath
+|         |    |    +--- androidx.camera:camera-video:1.3.1 (*)
+|         |    |    +--- androidx.camera:camera-lifecycle:1.3.1
+|         |    |    |    +--- debugCompileClasspath (requested androidx.camera:camera-lifecycle:{strictly 1.3.1})
+|         |    |    |    +--- project :trustid-sdk-camera (*)
+|         |    |    |    +--- androidx.camera:camera-video:1.3.1 (*)
+|         |    |    |    +--- androidx.camera:camera-view:1.3.1 (*)
+|         |    |    |    +--- androidx.camera:camera-camera2:1.3.1
+|         |    |    |    |    +--- debugCompileClasspath (requested androidx.camera:camera-camera2:{strictly 1.3.1})
+|         |    |    |    |    +--- project :trustid-sdk-camera (*)
+|         |    |    |    |    +--- androidx.camera:camera-video:1.3.1 (*)
+|         |    |    |    |    +--- androidx.camera:camera-view:1.3.1 (*)
+|         |    |    |    |    +--- androidx.camera:camera-lifecycle:1.3.1 (*)
+|         |    |    |    |    \--- androidx.camera:camera-core:1.3.1
+|         |    |    |    |         +--- debugCompileClasspath (requested androidx.camera:camera-core:{strictly 1.3.1})
+|         |    |    |    |         +--- project :trustid-sdk-camera (*)
+|         |    |    |    |         +--- androidx.camera:camera-video:1.3.1 (*)
+|         |    |    |    |         +--- androidx.camera:camera-view:1.3.1 (*)
+|         |    |    |    |         +--- androidx.camera:camera-lifecycle:1.3.1 (*)
+|         |    |    |    |         \--- androidx.camera:camera-camera2:1.3.1 (*)
+|         |    |    |    \--- androidx.camera:camera-core:1.3.1 (*)
+|         |    |    +--- androidx.camera:camera-camera2:1.3.1 (*)
+|         |    |    \--- androidx.camera:camera-core:1.3.1 (*)
+|         |    +--- androidx.camera:camera-lifecycle:1.3.1 (*)
+|         |    +--- androidx.camera:camera-camera2:1.3.1 (*)
+|         |    \--- androidx.camera:camera-core:1.3.1 (*)
+|         +--- androidx.camera:camera-view:1.3.1 (requested androidx.annotation:annotation:1.2.0) (*)
+|         +--- androidx.camera:camera-camera2:1.3.1 (requested androidx.annotation:annotation:1.2.0) (*)
+|         +--- androidx.camera:camera-core:1.3.1 (requested androidx.annotation:annotation:1.2.0) (*)
+|         +--- androidx.lifecycle:lifecycle-viewmodel:2.7.0 (requested androidx.annotation:annotation:1.1.0)
+|         |    +--- debugCompileClasspath (requested androidx.lifecycle:lifecycle-viewmodel:{strictly 2.7.0})
+|         |    +--- androidx.activity:activity:1.8.2 (requested androidx.lifecycle:lifecycle-viewmodel:2.6.1) (*)
+|         |    +--- androidx.activity:activity-compose:1.8.2 (requested androidx.lifecycle:lifecycle-viewmodel:2.6.1) (*)
+|         |    +--- androidx.lifecycle:lifecycle-livedata-core-ktx:2.7.0
+|         |    |    +--- debugCompileClasspath (requested androidx.lifecycle:lifecycle-livedata-core-ktx:{strictly 2.7.0})
+|         |    |    +--- androidx.lifecycle:lifecycle-livedata-core:2.7.0
+|         |    |    |    +--- debugCompileClasspath (requested androidx.lifecycle:lifecycle-livedata-core:{strictly 2.7.0})
+|         |    |    |    +--- androidx.lifecycle:lifecycle-livedata-core-ktx:2.7.0 (*)
+|         |    |    |    +--- androidx.lifecycle:lifecycle-livedata:2.7.0
+|         |    |    |    |    +--- debugCompileClasspath (requested androidx.lifecycle:lifecycle-livedata:{strictly 2.7.0})
+|         |    |    |    |    +--- androidx.camera:camera-core:1.3.1 (requested androidx.lifecycle:lifecycle-livedata:2.1.0) (*)
+|         |    |    |    |    +--- androidx.lifecycle:lifecycle-livedata-core-ktx:2.7.0 (*)
+|         |    |    |    |    +--- androidx.lifecycle:lifecycle-livedata-core:2.7.0 (*)
+|         |    |    |    |    +--- androidx.lifecycle:lifecycle-viewmodel-ktx:2.7.0
+|         |    |    |    |    |    +--- debugCompileClasspath (requested androidx.lifecycle:lifecycle-viewmodel-ktx:{strictly 2.7.0})
+|         |    |    |    |    |    +--- androidx.activity:activity-ktx:1.8.2 (requested androidx.lifecycle:lifecycle-viewmodel-ktx:2.6.1) (*)
+|         |    |    |    |    |    +--- androidx.lifecycle:lifecycle-livedata-core-ktx:2.7.0 (*)
+|         |    |    |    |    |    +--- androidx.lifecycle:lifecycle-livedata-core:2.7.0 (*)
+|         |    |    |    |    |    +--- androidx.lifecycle:lifecycle-livedata:2.7.0 (*)
+|         |    |    |    |    |    +--- androidx.lifecycle:lifecycle-viewmodel:2.7.0 (*)
+|         |    |    |    |    |    +--- androidx.lifecycle:lifecycle-runtime-ktx:2.7.0
+|         |    |    |    |    |    |    +--- debugCompileClasspath
+|         |    |    |    |    |    |    +--- androidx.activity:activity-ktx:1.8.2 (requested androidx.lifecycle:lifecycle-runtime-ktx:2.6.1) (*)
+|         |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-livedata-core-ktx:2.7.0 (*)
+|         |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-livedata-core:2.7.0 (*)
+|         |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-livedata:2.7.0 (*)
+|         |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-viewmodel-ktx:2.7.0 (*)
+|         |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-viewmodel:2.7.0 (*)
+|         |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-runtime:2.7.0
+|         |    |    |    |    |    |    |    +--- debugCompileClasspath (requested androidx.lifecycle:lifecycle-runtime:{strictly 2.7.0})
+|         |    |    |    |    |    |    |    +--- androidx.activity:activity:1.8.2 (requested androidx.lifecycle:lifecycle-runtime:2.6.1) (*)
+|         |    |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-livedata-core-ktx:2.7.0 (*)
+|         |    |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-livedata-core:2.7.0 (*)
+|         |    |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-livedata:2.7.0 (*)
+|         |    |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-viewmodel-ktx:2.7.0 (*)
+|         |    |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-viewmodel:2.7.0 (*)
+|         |    |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-runtime-ktx:2.7.0 (*)
+|         |    |    |    |    |    |    |    +--- androidx.core:core:1.12.0 (requested androidx.lifecycle:lifecycle-runtime:2.3.1)
+|         |    |    |    |    |    |    |    |    +--- debugCompileClasspath (requested androidx.core:core:{strictly 1.12.0})
+|         |    |    |    |    |    |    |    |    +--- androidx.activity:activity:1.8.2 (requested androidx.core:core:1.8.0) (*)
+|         |    |    |    |    |    |    |    |    +--- androidx.camera:camera-core:1.3.1 (requested androidx.core:core:1.1.0) (*)
+|         |    |    |    |    |    |    |    |    \--- androidx.core:core-ktx:1.12.0
+|         |    |    |    |    |    |    |    |         +--- debugCompileClasspath
+|         |    |    |    |    |    |    |    |         +--- androidx.activity:activity-ktx:1.8.2 (requested androidx.core:core-ktx:1.9.0) (*)
+|         |    |    |    |    |    |    |    |         \--- androidx.lifecycle:lifecycle-viewmodel-savedstate:2.7.0 (requested androidx.core:core-ktx:1.2.0)
+|         |    |    |    |    |    |    |    |              +--- debugCompileClasspath (requested androidx.lifecycle:lifecycle-viewmodel-savedstate:{strictly 2.7.0})
+|         |    |    |    |    |    |    |    |              +--- androidx.activity:activity:1.8.2 (requested androidx.lifecycle:lifecycle-viewmodel-savedstate:2.6.1) (*)
+|         |    |    |    |    |    |    |    |              +--- androidx.lifecycle:lifecycle-livedata-core-ktx:2.7.0 (*)
+|         |    |    |    |    |    |    |    |              +--- androidx.lifecycle:lifecycle-livedata-core:2.7.0 (*)
+|         |    |    |    |    |    |    |    |              +--- androidx.lifecycle:lifecycle-livedata:2.7.0 (*)
+|         |    |    |    |    |    |    |    |              +--- androidx.lifecycle:lifecycle-viewmodel-ktx:2.7.0 (*)
+|         |    |    |    |    |    |    |    |              +--- androidx.lifecycle:lifecycle-viewmodel:2.7.0 (*)
+|         |    |    |    |    |    |    |    |              +--- androidx.lifecycle:lifecycle-runtime-ktx:2.7.0 (*)
+|         |    |    |    |    |    |    |    |              +--- androidx.lifecycle:lifecycle-runtime:2.7.0 (*)
+|         |    |    |    |    |    |    |    |              \--- androidx.lifecycle:lifecycle-common:2.7.0
+|         |    |    |    |    |    |    |    |                   +--- debugCompileClasspath (requested androidx.lifecycle:lifecycle-common:{strictly 2.7.0})
+|         |    |    |    |    |    |    |    |                   +--- androidx.camera:camera-view:1.3.1 (requested androidx.lifecycle:lifecycle-common:2.0.0) (*)
+|         |    |    |    |    |    |    |    |                   +--- androidx.camera:camera-lifecycle:1.3.1 (requested androidx.lifecycle:lifecycle-common:2.1.0) (*)
+|         |    |    |    |    |    |    |    |                   +--- androidx.lifecycle:lifecycle-livedata-core-ktx:2.7.0 (*)
+|         |    |    |    |    |    |    |    |                   +--- androidx.lifecycle:lifecycle-livedata-core:2.7.0 (*)
+|         |    |    |    |    |    |    |    |                   +--- androidx.lifecycle:lifecycle-livedata:2.7.0 (*)
+|         |    |    |    |    |    |    |    |                   +--- androidx.lifecycle:lifecycle-viewmodel-ktx:2.7.0 (*)
+|         |    |    |    |    |    |    |    |                   +--- androidx.lifecycle:lifecycle-viewmodel:2.7.0 (*)
+|         |    |    |    |    |    |    |    |                   +--- androidx.lifecycle:lifecycle-runtime-ktx:2.7.0 (*)
+|         |    |    |    |    |    |    |    |                   +--- androidx.lifecycle:lifecycle-runtime:2.7.0 (*)
+|         |    |    |    |    |    |    |    |                   \--- androidx.lifecycle:lifecycle-viewmodel-savedstate:2.7.0 (*)
+|         |    |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-common:2.7.0 (*)
+|         |    |    |    |    |    |    |    \--- androidx.lifecycle:lifecycle-viewmodel-savedstate:2.7.0 (*)
+|         |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-common:2.7.0 (*)
+|         |    |    |    |    |    |    \--- androidx.lifecycle:lifecycle-viewmodel-savedstate:2.7.0 (*)
+|         |    |    |    |    |    +--- androidx.lifecycle:lifecycle-runtime:2.7.0 (*)
+|         |    |    |    |    |    +--- androidx.lifecycle:lifecycle-common:2.7.0 (*)
+|         |    |    |    |    |    \--- androidx.lifecycle:lifecycle-viewmodel-savedstate:2.7.0 (*)
+|         |    |    |    |    +--- androidx.lifecycle:lifecycle-viewmodel:2.7.0 (*)
+|         |    |    |    |    +--- androidx.lifecycle:lifecycle-runtime-ktx:2.7.0 (*)
+|         |    |    |    |    +--- androidx.lifecycle:lifecycle-runtime:2.7.0 (*)
+|         |    |    |    |    +--- androidx.lifecycle:lifecycle-common:2.7.0 (*)
+|         |    |    |    |    \--- androidx.lifecycle:lifecycle-viewmodel-savedstate:2.7.0 (*)
+|         |    |    |    +--- androidx.lifecycle:lifecycle-viewmodel-ktx:2.7.0 (*)
+|         |    |    |    +--- androidx.lifecycle:lifecycle-viewmodel:2.7.0 (*)
+|         |    |    |    +--- androidx.lifecycle:lifecycle-runtime-ktx:2.7.0 (*)
+|         |    |    |    +--- androidx.lifecycle:lifecycle-runtime:2.7.0 (*)
+|         |    |    |    +--- androidx.lifecycle:lifecycle-common:2.7.0 (*)
+|         |    |    |    \--- androidx.lifecycle:lifecycle-viewmodel-savedstate:2.7.0 (*)
+|         |    |    +--- androidx.lifecycle:lifecycle-livedata:2.7.0 (*)
+|         |    |    +--- androidx.lifecycle:lifecycle-viewmodel-ktx:2.7.0 (*)
+|         |    |    +--- androidx.lifecycle:lifecycle-viewmodel:2.7.0 (*)
+|         |    |    +--- androidx.lifecycle:lifecycle-runtime-ktx:2.7.0 (*)
+|         |    |    +--- androidx.lifecycle:lifecycle-runtime:2.7.0 (*)
+|         |    |    +--- androidx.lifecycle:lifecycle-common:2.7.0 (*)
+|         |    |    \--- androidx.lifecycle:lifecycle-viewmodel-savedstate:2.7.0 (*)
+|         |    +--- androidx.lifecycle:lifecycle-livedata-core:2.7.0 (*)
+|         |    +--- androidx.lifecycle:lifecycle-livedata:2.7.0 (*)
+|         |    +--- androidx.lifecycle:lifecycle-viewmodel-ktx:2.7.0 (*)
+|         |    +--- androidx.lifecycle:lifecycle-runtime-ktx:2.7.0 (*)
+|         |    +--- androidx.lifecycle:lifecycle-runtime:2.7.0 (*)
+|         |    +--- androidx.lifecycle:lifecycle-common:2.7.0 (*)
+|         |    \--- androidx.lifecycle:lifecycle-viewmodel-savedstate:2.7.0 (*)
+|         +--- androidx.lifecycle:lifecycle-runtime-ktx:2.7.0 (requested androidx.annotation:annotation:1.0.0) (*)
+|         +--- androidx.core:core:1.12.0 (requested androidx.annotation:annotation:1.6.0) (*)
+|         +--- androidx.lifecycle:lifecycle-runtime:2.7.0 (requested androidx.annotation:annotation:1.1.0) (*)
+|         +--- androidx.lifecycle:lifecycle-common:2.7.0 (requested androidx.annotation:annotation:1.1.0) (*)
+|         +--- androidx.lifecycle:lifecycle-viewmodel-savedstate:2.7.0 (requested androidx.annotation:annotation:1.0.0) (*)
+|         +--- androidx.core:core-ktx:1.12.0 (requested androidx.annotation:annotation:1.1.0) (*)
+|         +--- androidx.room:room-runtime-android:2.8.4
+|         |    \--- debugCompileClasspath
+|         +--- androidx.versionedparcelable:versionedparcelable:1.1.1 (requested androidx.annotation:annotation:1.1.0)
+|         |    +--- debugCompileClasspath (requested androidx.versionedparcelable:versionedparcelable:{strictly 1.1.1})
+|         |    \--- androidx.core:core:1.12.0 (*)
+|         +--- androidx.arch.core:core-runtime:2.2.0 (requested androidx.annotation:annotation:1.1.0)
+|         |    +--- debugCompileClasspath (requested androidx.arch.core:core-runtime:{strictly 2.2.0})
+|         |    \--- androidx.lifecycle:lifecycle-livedata:2.7.0 (*)
+|         +--- androidx.arch.core:core-common:2.2.0 (requested androidx.annotation:annotation:1.1.0)
+|         |    +--- debugCompileClasspath (requested androidx.arch.core:core-common:{strictly 2.2.0})
+|         |    +--- androidx.lifecycle:lifecycle-runtime:2.7.0 (*)
+|         |    \--- androidx.arch.core:core-runtime:2.2.0 (*)
+|         +--- androidx.compose.runtime:runtime-saveable-android:1.6.1 (requested androidx.annotation:annotation:1.1.0)
+|         |    +--- debugCompileClasspath (requested androidx.compose.runtime:runtime-saveable-android:{strictly 1.6.1})
+|         |    +--- androidx.compose:compose-bom:2024.02.00 (*)
+|         |    \--- androidx.compose.runtime:runtime-saveable:1.6.1
+|         |         +--- debugCompileClasspath (requested androidx.compose.runtime:runtime-saveable:{strictly 1.6.1})
+|         |         +--- androidx.compose:compose-bom:2024.02.00 (*)
+|         |         +--- androidx.activity:activity-compose:1.8.2 (requested androidx.compose.runtime:runtime-saveable:1.0.1) (*)
+|         |         +--- androidx.compose.ui:ui-android:1.6.1 (*)
+|         |         \--- androidx.compose.runtime:runtime-android:1.6.1
+|         |              +--- debugCompileClasspath (requested androidx.compose.runtime:runtime-android:{strictly 1.6.1})
+|         |              +--- androidx.compose:compose-bom:2024.02.00 (*)
+|         |              \--- androidx.compose.runtime:runtime:1.6.1
+|         |                   +--- debugCompileClasspath (requested androidx.compose.runtime:runtime:{strictly 1.6.1})
+|         |                   +--- androidx.compose:compose-bom:2024.02.00 (*)
+|         |                   +--- androidx.activity:activity-compose:1.8.2 (requested androidx.compose.runtime:runtime:1.0.1) (*)
+|         |                   +--- androidx.compose.ui:ui-tooling-android:1.6.1 (*)
+|         |                   +--- androidx.compose.material3:material3-android:1.2.0 (requested androidx.compose.runtime:runtime:1.6.0) (*)
+|         |                   +--- androidx.compose.material:material-ripple-android:1.6.1 (*)
+|         |                   +--- androidx.compose.foundation:foundation-android:1.6.1 (*)
+|         |                   +--- androidx.compose.animation:animation-android:1.6.1 (*)
+|         |                   +--- androidx.compose.ui:ui-tooling-data-android:1.6.1 (*)
+|         |                   +--- androidx.compose.ui:ui-tooling-preview-android:1.6.1 (*)
+|         |                   \--- androidx.compose.runtime:runtime-saveable-android:1.6.1 (*)
+|         +--- androidx.room:room-common-jvm:2.8.4
+|         |    +--- debugCompileClasspath (requested androidx.room:room-common-jvm:{strictly 2.8.4})
+|         |    \--- androidx.room:room-common:2.8.4
+|         |         +--- debugCompileClasspath (requested androidx.room:room-common:{strictly 2.8.4})
+|         |         \--- androidx.room:room-runtime-android:2.8.4 (*)
+|         +--- androidx.collection:collection-jvm:1.5.0
+|         |    +--- debugCompileClasspath (requested androidx.collection:collection-jvm:{strictly 1.5.0})
+|         |    \--- androidx.collection:collection:1.5.0
+|         |         +--- debugCompileClasspath (requested androidx.collection:collection:{strictly 1.5.0})
+|         |         +--- androidx.compose.foundation:foundation-android:1.6.1 (requested androidx.collection:collection:1.4.0) (*)
+|         |         +--- androidx.room:room-runtime-android:2.8.4 (*)
+|         |         \--- androidx.versionedparcelable:versionedparcelable:1.1.1 (requested androidx.collection:collection:1.0.0) (*)
+|         +--- androidx.sqlite:sqlite-framework-android:2.6.2 (requested androidx.annotation:annotation:1.8.1)
+|         |    +--- debugCompileClasspath (requested androidx.sqlite:sqlite-framework-android:{strictly 2.6.2})
+|         |    \--- androidx.sqlite:sqlite-framework:2.6.2
+|         |         +--- debugCompileClasspath (requested androidx.sqlite:sqlite-framework:{strictly 2.6.2})
+|         |         +--- androidx.room:room-runtime-android:2.8.4 (*)
+|         |         \--- androidx.sqlite:sqlite-android:2.6.2
+|         |              +--- debugCompileClasspath (requested androidx.sqlite:sqlite-android:{strictly 2.6.2})
+|         |              \--- androidx.sqlite:sqlite:2.6.2
+|         |                   +--- debugCompileClasspath (requested androidx.sqlite:sqlite:{strictly 2.6.2})
+|         |                   +--- androidx.room:room-runtime-android:2.8.4 (*)
+|         |                   \--- androidx.sqlite:sqlite-framework-android:2.6.2 (*)
+|         +--- androidx.sqlite:sqlite-android:2.6.2 (*)
+|         \--- androidx.savedstate:savedstate:1.2.1 (requested androidx.annotation:annotation:1.1.0)
+|              +--- debugCompileClasspath (requested androidx.savedstate:savedstate:{strictly 1.2.1})
+|              +--- androidx.activity:activity:1.8.2 (*)
+|              +--- androidx.lifecycle:lifecycle-viewmodel-savedstate:2.7.0 (*)
+|              \--- androidx.savedstate:savedstate-ktx:1.2.1
+|                   +--- debugCompileClasspath (requested androidx.savedstate:savedstate-ktx:{strictly 1.2.1})
+|                   +--- androidx.activity:activity-ktx:1.8.2 (*)
+|                   \--- androidx.savedstate:savedstate:1.2.1 (*)
+\--- androidx.collection:collection-jvm:1.5.0 (*)
+
+org.jetbrains.kotlin:kotlin-stdlib:2.0.21 -> 2.1.20
+\--- androidx.annotation:annotation-experimental:1.5.0
+     +--- debugCompileClasspath (requested androidx.annotation:annotation-experimental:{strictly 1.5.0})
+     +--- androidx.compose.material3:material3-android:1.2.0 (requested androidx.annotation:annotation-experimental:1.4.0)
+     |    +--- debugCompileClasspath (requested androidx.compose.material3:material3-android:{strictly 1.2.0})
+     |    +--- androidx.compose:compose-bom:2024.02.00
+     |    |    \--- debugCompileClasspath
+     |    \--- androidx.compose.material3:material3:1.2.0
+     |         +--- debugCompileClasspath (requested androidx.compose.material3:material3)
+     |         \--- androidx.compose:compose-bom:2024.02.00 (*)
+     +--- androidx.camera:camera-core:1.3.1 (requested androidx.annotation:annotation-experimental:1.1.0)
+     |    +--- debugCompileClasspath (requested androidx.camera:camera-core:{strictly 1.3.1})
+     |    +--- project :trustid-sdk-camera
+     |    |    \--- project :trustid-sdk
+     |    |         \--- debugCompileClasspath
+     |    +--- androidx.camera:camera-video:1.3.1
+     |    |    +--- debugCompileClasspath (requested androidx.camera:camera-video:{strictly 1.3.1})
+     |    |    +--- androidx.camera:camera-view:1.3.1
+     |    |    |    +--- debugCompileClasspath (requested androidx.camera:camera-view:{strictly 1.3.1})
+     |    |    |    +--- project :trustid-sdk-camera (*)
+     |    |    |    +--- androidx.camera:camera-video:1.3.1 (*)
+     |    |    |    +--- androidx.camera:camera-lifecycle:1.3.1
+     |    |    |    |    +--- debugCompileClasspath (requested androidx.camera:camera-lifecycle:{strictly 1.3.1})
+     |    |    |    |    +--- project :trustid-sdk-camera (*)
+     |    |    |    |    +--- androidx.camera:camera-video:1.3.1 (*)
+     |    |    |    |    +--- androidx.camera:camera-view:1.3.1 (*)
+     |    |    |    |    +--- androidx.camera:camera-camera2:1.3.1
+     |    |    |    |    |    +--- debugCompileClasspath (requested androidx.camera:camera-camera2:{strictly 1.3.1})
+     |    |    |    |    |    +--- project :trustid-sdk-camera (*)
+     |    |    |    |    |    +--- androidx.camera:camera-video:1.3.1 (*)
+     |    |    |    |    |    +--- androidx.camera:camera-view:1.3.1 (*)
+     |    |    |    |    |    +--- androidx.camera:camera-lifecycle:1.3.1 (*)
+     |    |    |    |    |    \--- androidx.camera:camera-core:1.3.1 (*)
+     |    |    |    |    \--- androidx.camera:camera-core:1.3.1 (*)
+     |    |    |    +--- androidx.camera:camera-camera2:1.3.1 (*)
+     |    |    |    \--- androidx.camera:camera-core:1.3.1 (*)
+     |    |    +--- androidx.camera:camera-lifecycle:1.3.1 (*)
+     |    |    +--- androidx.camera:camera-camera2:1.3.1 (*)
+     |    |    \--- androidx.camera:camera-core:1.3.1 (*)
+     |    +--- androidx.camera:camera-view:1.3.1 (*)
+     |    +--- androidx.camera:camera-lifecycle:1.3.1 (*)
+     |    \--- androidx.camera:camera-camera2:1.3.1 (*)
+     \--- androidx.core:core:1.12.0 (requested androidx.annotation:annotation-experimental:1.3.0)
+          +--- debugCompileClasspath (requested androidx.core:core:{strictly 1.12.0})
+          +--- androidx.activity:activity:1.8.2 (requested androidx.core:core:1.8.0)
+          |    +--- debugCompileClasspath (requested androidx.activity:activity:{strictly 1.8.2})
+          |    +--- androidx.activity:activity-ktx:1.8.2
+          |    |    +--- debugCompileClasspath (requested androidx.activity:activity-ktx:{strictly 1.8.2})
+          |    |    +--- androidx.activity:activity:1.8.2 (*)
+          |    |    \--- androidx.activity:activity-compose:1.8.2
+          |    |         +--- debugCompileClasspath
+          |    |         +--- androidx.activity:activity:1.8.2 (*)
+          |    |         \--- androidx.activity:activity-ktx:1.8.2 (*)
+          |    \--- androidx.activity:activity-compose:1.8.2 (*)
+          +--- androidx.camera:camera-core:1.3.1 (requested androidx.core:core:1.1.0) (*)
+          \--- androidx.core:core-ktx:1.12.0
+               +--- debugCompileClasspath
+               +--- androidx.activity:activity-ktx:1.8.2 (requested androidx.core:core-ktx:1.9.0) (*)
+               \--- androidx.lifecycle:lifecycle-viewmodel-savedstate:2.7.0 (requested androidx.core:core-ktx:1.2.0)
+                    +--- debugCompileClasspath (requested androidx.lifecycle:lifecycle-viewmodel-savedstate:{strictly 2.7.0})
+                    +--- androidx.activity:activity:1.8.2 (requested androidx.lifecycle:lifecycle-viewmodel-savedstate:2.6.1) (*)
+                    +--- androidx.lifecycle:lifecycle-livedata-core-ktx:2.7.0
+                    |    +--- debugCompileClasspath (requested androidx.lifecycle:lifecycle-livedata-core-ktx:{strictly 2.7.0})
+                    |    +--- androidx.lifecycle:lifecycle-livedata-core:2.7.0
+                    |    |    +--- debugCompileClasspath (requested androidx.lifecycle:lifecycle-livedata-core:{strictly 2.7.0})
+                    |    |    +--- androidx.lifecycle:lifecycle-livedata-core-ktx:2.7.0 (*)
+                    |    |    +--- androidx.lifecycle:lifecycle-livedata:2.7.0
+                    |    |    |    +--- debugCompileClasspath (requested androidx.lifecycle:lifecycle-livedata:{strictly 2.7.0})
+                    |    |    |    +--- androidx.camera:camera-core:1.3.1 (requested androidx.lifecycle:lifecycle-livedata:2.1.0) (*)
+                    |    |    |    +--- androidx.lifecycle:lifecycle-livedata-core-ktx:2.7.0 (*)
+                    |    |    |    +--- androidx.lifecycle:lifecycle-livedata-core:2.7.0 (*)
+                    |    |    |    +--- androidx.lifecycle:lifecycle-viewmodel-ktx:2.7.0
+                    |    |    |    |    +--- debugCompileClasspath (requested androidx.lifecycle:lifecycle-viewmodel-ktx:{strictly 2.7.0})
+                    |    |    |    |    +--- androidx.activity:activity-ktx:1.8.2 (requested androidx.lifecycle:lifecycle-viewmodel-ktx:2.6.1) (*)
+                    |    |    |    |    +--- androidx.lifecycle:lifecycle-livedata-core-ktx:2.7.0 (*)
+                    |    |    |    |    +--- androidx.lifecycle:lifecycle-livedata-core:2.7.0 (*)
+                    |    |    |    |    +--- androidx.lifecycle:lifecycle-livedata:2.7.0 (*)
+                    |    |    |    |    +--- androidx.lifecycle:lifecycle-viewmodel:2.7.0
+                    |    |    |    |    |    +--- debugCompileClasspath (requested androidx.lifecycle:lifecycle-viewmodel:{strictly 2.7.0})
+                    |    |    |    |    |    +--- androidx.activity:activity:1.8.2 (requested androidx.lifecycle:lifecycle-viewmodel:2.6.1) (*)
+                    |    |    |    |    |    +--- androidx.activity:activity-compose:1.8.2 (requested androidx.lifecycle:lifecycle-viewmodel:2.6.1) (*)
+                    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-livedata-core-ktx:2.7.0 (*)
+                    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-livedata-core:2.7.0 (*)
+                    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-livedata:2.7.0 (*)
+                    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-viewmodel-ktx:2.7.0 (*)
+                    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-runtime-ktx:2.7.0
+                    |    |    |    |    |    |    +--- debugCompileClasspath
+                    |    |    |    |    |    |    +--- androidx.activity:activity-ktx:1.8.2 (requested androidx.lifecycle:lifecycle-runtime-ktx:2.6.1) (*)
+                    |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-livedata-core-ktx:2.7.0 (*)
+                    |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-livedata-core:2.7.0 (*)
+                    |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-livedata:2.7.0 (*)
+                    |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-viewmodel-ktx:2.7.0 (*)
+                    |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-viewmodel:2.7.0 (*)
+                    |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-runtime:2.7.0
+                    |    |    |    |    |    |    |    +--- debugCompileClasspath (requested androidx.lifecycle:lifecycle-runtime:{strictly 2.7.0})
+                    |    |    |    |    |    |    |    +--- androidx.activity:activity:1.8.2 (requested androidx.lifecycle:lifecycle-runtime:2.6.1) (*)
+                    |    |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-livedata-core-ktx:2.7.0 (*)
+                    |    |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-livedata-core:2.7.0 (*)
+                    |    |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-livedata:2.7.0 (*)
+                    |    |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-viewmodel-ktx:2.7.0 (*)
+                    |    |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-viewmodel:2.7.0 (*)
+                    |    |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-runtime-ktx:2.7.0 (*)
+                    |    |    |    |    |    |    |    +--- androidx.core:core:1.12.0 (requested androidx.lifecycle:lifecycle-runtime:2.3.1) (*)
+                    |    |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-common:2.7.0
+                    |    |    |    |    |    |    |    |    +--- debugCompileClasspath (requested androidx.lifecycle:lifecycle-common:{strictly 2.7.0})
+                    |    |    |    |    |    |    |    |    +--- androidx.camera:camera-view:1.3.1 (requested androidx.lifecycle:lifecycle-common:2.0.0) (*)
+                    |    |    |    |    |    |    |    |    +--- androidx.camera:camera-lifecycle:1.3.1 (requested androidx.lifecycle:lifecycle-common:2.1.0) (*)
+                    |    |    |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-livedata-core-ktx:2.7.0 (*)
+                    |    |    |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-livedata-core:2.7.0 (*)
+                    |    |    |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-livedata:2.7.0 (*)
+                    |    |    |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-viewmodel-ktx:2.7.0 (*)
+                    |    |    |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-viewmodel:2.7.0 (*)
+                    |    |    |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-runtime-ktx:2.7.0 (*)
+                    |    |    |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-runtime:2.7.0 (*)
+                    |    |    |    |    |    |    |    |    \--- androidx.lifecycle:lifecycle-viewmodel-savedstate:2.7.0 (*)
+                    |    |    |    |    |    |    |    \--- androidx.lifecycle:lifecycle-viewmodel-savedstate:2.7.0 (*)
+                    |    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-common:2.7.0 (*)
+                    |    |    |    |    |    |    \--- androidx.lifecycle:lifecycle-viewmodel-savedstate:2.7.0 (*)
+                    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-runtime:2.7.0 (*)
+                    |    |    |    |    |    +--- androidx.lifecycle:lifecycle-common:2.7.0 (*)
+                    |    |    |    |    |    \--- androidx.lifecycle:lifecycle-viewmodel-savedstate:2.7.0 (*)
+                    |    |    |    |    +--- androidx.lifecycle:lifecycle-runtime-ktx:2.7.0 (*)
+                    |    |    |    |    +--- androidx.lifecycle:lifecycle-runtime:2.7.0 (*)
+                    |    |    |    |    +--- androidx.lifecycle:lifecycle-common:2.7.0 (*)
+                    |    |    |    |    \--- androidx.lifecycle:lifecycle-viewmodel-savedstate:2.7.0 (*)
+                    |    |    |    +--- androidx.lifecycle:lifecycle-viewmodel:2.7.0 (*)
+                    |    |    |    +--- androidx.lifecycle:lifecycle-runtime-ktx:2.7.0 (*)
+                    |    |    |    +--- androidx.lifecycle:lifecycle-runtime:2.7.0 (*)
+                    |    |    |    +--- androidx.lifecycle:lifecycle-common:2.7.0 (*)
+                    |    |    |    \--- androidx.lifecycle:lifecycle-viewmodel-savedstate:2.7.0 (*)
+                    |    |    +--- androidx.lifecycle:lifecycle-viewmodel-ktx:2.7.0 (*)
+                    |    |    +--- androidx.lifecycle:lifecycle-viewmodel:2.7.0 (*)
+                    |    |    +--- androidx.lifecycle:lifecycle-runtime-ktx:2.7.0 (*)
+                    |    |    +--- androidx.lifecycle:lifecycle-runtime:2.7.0 (*)
+                    |    |    +--- androidx.lifecycle:lifecycle-common:2.7.0 (*)
+                    |    |    \--- androidx.lifecycle:lifecycle-viewmodel-savedstate:2.7.0 (*)
+                    |    +--- androidx.lifecycle:lifecycle-livedata:2.7.0 (*)
+                    |    +--- androidx.lifecycle:lifecycle-viewmodel-ktx:2.7.0 (*)
+                    |    +--- androidx.lifecycle:lifecycle-viewmodel:2.7.0 (*)
+                    |    +--- androidx.lifecycle:lifecycle-runtime-ktx:2.7.0 (*)
+                    |    +--- androidx.lifecycle:lifecycle-runtime:2.7.0 (*)
+                    |    +--- androidx.lifecycle:lifecycle-common:2.7.0 (*)
+                    |    \--- androidx.lifecycle:lifecycle-viewmodel-savedstate:2.7.0 (*)
+                    +--- androidx.lifecycle:lifecycle-livedata-core:2.7.0 (*)
+                    +--- androidx.lifecycle:lifecycle-livedata:2.7.0 (*)
+                    +--- androidx.lifecycle:lifecycle-viewmodel-ktx:2.7.0 (*)
+                    +--- androidx.lifecycle:lifecycle-viewmodel:2.7.0 (*)
+                    +--- androidx.lifecycle:lifecycle-runtime-ktx:2.7.0 (*)
+                    +--- androidx.lifecycle:lifecycle-runtime:2.7.0 (*)
+                    \--- androidx.lifecycle:lifecycle-common:2.7.0 (*)
+
+(*) - Indicates repeated occurrences of a transitive dependency subtree. Gradle expands transitive dependency subtrees only once per project; repeat occurrences only display the root of the subtree, followed by this annotation.
+
+A web-based, searchable dependency report is available by adding the --scan option.
+
+BUILD SUCCESSFUL in 740ms
+1 actionable task: 1 executed

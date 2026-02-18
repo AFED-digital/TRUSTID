@@ -7,13 +7,14 @@
 
 ## 🎯 What is TrustID?
 
-TrustID is a Malaysian-focused KYC verification SDK that provides:
+TrustID is an open-source, privacy-first Android SDK designed for secure identity verification in Malaysia. It provides a seamless and cost-effective alternative to commercial solutions, prioritizing data sovereignty and user privacy.
 
-- 📄 **Document Scanning** - MyKad, Passport, MyPR, MyKas, MyTentera, IMM13
-- 👁️ **Liveness Detection** - Prevent spoofing attacks
-- 🔍 **Face Comparison** - Match document photo with live selfie
-- 🔒 **Privacy-First** - Self-hosted option, data sovereignty
-- 💰 **Cost-Effective** - 90% cheaper than alternatives like BlinkID
+### Key Features
+- 🆔 **MyKad Scanning**: Optimized OCR and detection for Malaysian Identity Cards.
+- 📸 **Smart Capture**: Real-time quality checks for blur, glare, and exposure.
+- 🔒 **Privacy-First**: All processing happens on-device or via self-hosted instances. No data leaves your control.
+- ⚡ **Lightweight**: Built with CameraX and ML Kit for high performance and low footprint.
+- 🎨 **Modern UI**: Ready-to-use, customizable Jetpack Compose components.
 
 ## 📦 Architecture
 ```

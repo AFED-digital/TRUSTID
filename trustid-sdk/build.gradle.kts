@@ -6,10 +6,10 @@ plugins {
 
 android {
     namespace = "com.afeddigital.trustid"
-    compileSdk = libs.versions.compileSdk.get().toInt()
+    compileSdk = 34
 
     defaultConfig {
-        minSdk = libs.versions.minSdk.get().toInt()
+        minSdk = 23
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -24,6 +24,16 @@ android {
 
     kotlinOptions {
         jvmTarget = "17"
+    }
+}
+
+configurations.all {
+    resolutionStrategy {
+        force("androidx.camera:camera-core:1.3.1")
+        force("androidx.camera:camera-camera2:1.3.1")
+        force("androidx.camera:camera-lifecycle:1.3.1")
+        force("androidx.camera:camera-view:1.3.1")
+        force("androidx.camera:camera-video:1.3.1")
     }
 }
 
