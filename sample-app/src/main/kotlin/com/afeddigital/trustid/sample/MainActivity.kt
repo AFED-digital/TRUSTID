@@ -34,7 +34,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.material3.Icon
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.layout.size
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -88,6 +92,26 @@ class MainActivity : ComponentActivity() {
                 ) {
                     AppNavigation()
                 }
+            }
+        }
+    }
+
+    private fun handleVerificationComplete(capturedImages: List<ByteArray>) {
+        uploadFaceImages(capturedImages)
+    }
+
+    private fun uploadFaceImages(images: List<ByteArray>) {
+        // Upload the JPEG bytes to your server
+        images.forEachIndexed { index, imageBytes ->
+            if (imageBytes.isNotEmpty()) {
+                val stepName = when (index) {
+                    0 -> "center_face"
+                    1 -> "left_turn_face"
+                    2 -> "right_turn_face"
+                    else -> "face_$index"
+                }
+                Timber.d("📤 Ready to upload face image: $stepName (${imageBytes.size} bytes)")
+                // TODO: Call your API endpoint here with imageBytes and stepName
             }
         }
     }
@@ -275,7 +299,12 @@ fun CompletionScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
 
-            Text("🎉", fontSize = 64.sp)
+            Icon(
+                imageVector = Icons.Default.CheckCircle,
+                contentDescription = "Success",
+                tint = Color(0xFF00E676),
+                modifier = Modifier.size(64.dp)
+            )
 
             Text(
                 "Verification Complete",
@@ -311,7 +340,7 @@ fun CompletionScreen(
                                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text("✅", fontSize = 12.sp)
+                                Text("", fontSize = 12.sp)
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text(
                                     "VERIFIED",

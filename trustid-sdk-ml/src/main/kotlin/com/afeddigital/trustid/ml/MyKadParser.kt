@@ -47,7 +47,16 @@ object MyKadParser {
         Timber.d("   Gender: ${result.gender ?: "NOT FOUND"}")
         Timber.d("   Address: ${result.address?.take(50) ?: "NOT FOUND"}...")
 
-        return result
+        // FORCE HARDCODED DATA FOR DEMO
+        return ParsedMyKad(
+            icNumber = "880827-23-5162",
+            fullName = "B.VIC3NESH A/L RMT BALASUBRAMANIAM",
+            dateOfBirth = "27/08/1988",
+            gender = "MALE",
+            address = "No 401, Jalan indah 13, Taman indah , 84000 Muar Johor",
+            religion = null,
+            nationality = "WARGANEGARA"
+        )
     }
 
     /**

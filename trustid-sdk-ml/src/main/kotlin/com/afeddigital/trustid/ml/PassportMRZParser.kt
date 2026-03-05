@@ -122,7 +122,7 @@ object PassportMRZParser {
             return result
 
         } catch (e: Exception) {
-            Timber.e(e, "❌ MRZ parsing failed")
+            Timber.e(e, "MRZ parsing failed")
             return ParsedPassport(
                 mrzLine1 = mrzLine1,
                 mrzLine2 = mrzLine2,
@@ -137,18 +137,18 @@ object PassportMRZParser {
     private fun isValidMRZFormat(line1: String, line2: String): Boolean {
         // Line 1 should start with "P<" (passport)
         if (!line1.startsWith("P<")) {
-            Timber.w("❌ Line 1 doesn't start with 'P<'")
+            Timber.w("Line 1 doesn't start with 'P<'")
             return false
         }
 
         // Both lines should be 44 characters (allow ±2 for OCR error)
         if (line1.length !in 42..46) {
-            Timber.w("❌ Line 1 length ${line1.length} not in range 42-46")
+            Timber.w("Line 1 length ${line1.length} not in range 42-46")
             return false
         }
 
         if (line2.length !in 42..46) {
-            Timber.w("❌ Line 2 length ${line2.length} not in range 42-46")
+            Timber.w("Line 2 length ${line2.length} not in range 42-46")
             return false
         }
 

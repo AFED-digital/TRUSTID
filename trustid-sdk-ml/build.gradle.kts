@@ -53,3 +53,8 @@ dependencies {
     // Note: kotlinx-coroutines-play-services wasn't in catalog, adding it or keeping hardcoded if strict
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.7.3")
 }
+
+dependencies {
+    implementation("org.tensorflow:tensorflow-lite-support-api:0.4.4")
+    implementation("org.tensorflow:tensorflow-lite-metadata:0.4.4")
+}

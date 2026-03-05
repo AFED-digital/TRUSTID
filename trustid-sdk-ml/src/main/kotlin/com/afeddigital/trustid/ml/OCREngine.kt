@@ -25,7 +25,7 @@ class OCREngine {
      */
     suspend fun extractText(bitmap: Bitmap): String {
         return try {
-            Timber.d("🔍 Starting OCR on ${bitmap.width}x${bitmap.height} image")
+            Timber.d("Starting OCR on ${bitmap.width}x${bitmap.height} image")
 
             val inputImage = InputImage.fromBitmap(bitmap, 0)
             val result = recognizer.process(inputImage).await()
@@ -36,7 +36,7 @@ class OCREngine {
 
             extractedText
         } catch (e: Exception) {
-            Timber.e(e, "❌ OCR failed")
+            Timber.e(e, "OCR failed")
             ""
         }
     }
@@ -58,7 +58,7 @@ class OCREngine {
                 )
             }
         } catch (e: Exception) {
-            Timber.e(e, "❌ OCR with blocks failed")
+            Timber.e(e, "OCR with blocks failed")
             emptyList()
         }
     }

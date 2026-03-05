@@ -359,6 +359,22 @@ fun ScanScreen(
                                     fontWeight = FontWeight.Bold
                                 )
                             }
+                        } else {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(6.dp)
+                                        .clip(CircleShape)
+                                        .background(warningYellow)
+                                )
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Text(
+                                    "SCANNING",
+                                    color = warningYellow,
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
                         }
                     }
                 }

@@ -53,6 +53,16 @@ fun ScanScreen(
         }
     }
 
+    val toastMessage by viewModel.toastMessage.collectAsState()
+
+    // Handle toast messages
+    LaunchedEffect(toastMessage) {
+        toastMessage?.let { msg ->
+            com.afeddigital.trustid.ui.ToastHelper.show(context, msg)
+            viewModel.clearToast()
+        }
+    }
+
     // Handle scan completion
     LaunchedEffect(state) {
         if (state is ScanState.Captured) {

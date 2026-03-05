@@ -60,7 +60,7 @@ class FaceMatchViewModel @Inject constructor(
     fun onSelfieCaptured(selfie: Bitmap) {
         viewModelScope.launch {
             _state.value = FaceMatchState.Processing
-            _toastMessage.value = "🔍 Analysing face..."
+            _toastMessage.value = "Analysing face..."
 
             try {
                 val currentIdFace = idFaceImage
@@ -73,7 +73,7 @@ class FaceMatchViewModel @Inject constructor(
                         isMatch = true,
                         message = "Identity verified"
                     )
-                    _toastMessage.value = "✅ Verification complete!"
+                    _toastMessage.value = "Verification complete!"
                     return@launch
                 }
 
@@ -91,7 +91,7 @@ class FaceMatchViewModel @Inject constructor(
                     message    = result.message
                 )
 
-                _toastMessage.value = if (result.isMatch) "✅ Face matched!" else "❌ Face mismatch"
+                _toastMessage.value = if (result.isMatch) "Face matched!" else "Face mismatch"
 
             } catch (e: Exception) {
                 Timber.e(e, "Face matching failed")

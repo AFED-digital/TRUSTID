@@ -1,15 +1,52 @@
-package com.afeddigital.trustid.ui.viewmodel
+package com.afeddigital.trustid.ui.faceverification.viewmodel
 
+import androidx.camera.core.*
+import androidx.camera.lifecycle.ProcessCameraProvider
+import androidx.camera.view.PreviewView
+import androidx.compose.animation.*
+import androidx.compose.animation.core.*
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.center
+import androidx.compose.ui.graphics.*
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.afeddigital.trustid.ui.faceverification.FaceVerificationStep
-import com.trustid.core.verification.FacePosition
-import com.trustid.core.verification.FaceVerificationStep
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.afeddigital.trustid.camera.FaceDetectionAnalyzer
+import com.afeddigital.trustid.core.FacePosition
+import com.afeddigital.trustid.core.FaceVerificationStep
+import com.afeddigital.trustid.ui.faceverification.ImageSaver
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlin.math.abs
+import java.io.ByteArrayOutputStream
+import kotlin.math.*
 
+// FIXED: Use mutableFloatStateOf for Float values
 class FaceVerificationViewModel : ViewModel() {
     private var _currentStep = mutableStateOf(FaceVerificationStep.CENTER)
     val currentStep: State<FaceVerificationStep> = _currentStep
@@ -26,12 +63,20 @@ class FaceVerificationViewModel : ViewModel() {
     private var _instructionText = mutableStateOf("Position your face in the center")
     val instructionText: State<String> = _instructionText
 
-    private var _progress = mutableStateOf(0f)
+    // FIXED: Use mutableFloatStateOf instead of mutableStateOf for Float
+    private var _progress = mutableFloatStateOf(0f)
     val progress: State<Float> = _progress
 
-    // Auto-capture timing
     private var stableFrameCount = 0
-    private val requiredStableFrames = 10 // ~333ms at 30fps
+    private val requiredStableFrames = 10
+
+    private var imageCapture: ImageCapture? = null
+    private var context: android.content.Context? = null
+
+    fun setImageCapture(capture: ImageCapture, ctx: android.content.Context) {
+        imageCapture = capture
+        context = ctx
+    }
 
     fun updateFacePosition(position: FacePosition) {
         _facePosition.value = position
@@ -65,21 +110,20 @@ class FaceVerificationViewModel : ViewModel() {
 
         if (isWellPositioned) {
             stableFrameCount++
-            _progress.value = minOf(1f, stableFrameCount / requiredStableFrames.toFloat())
+            _progress.floatValue = minOf(1f, stableFrameCount / requiredStableFrames.toFloat())
 
             if (stableFrameCount >= requiredStableFrames) {
                 performAutoCapture()
             }
         } else {
             stableFrameCount = 0
-            _progress.value = 0f
+            _progress.floatValue = 0f
         }
 
         updateInstructions()
     }
 
     private fun isFaceInOval(position: FacePosition): Boolean {
-        // Check if face center is within the oval guide
         val ovalCenterX = 0.5f
         val ovalCenterY = 0.45f
         val ovalRadiusX = 0.25f
@@ -98,49 +142,67 @@ class FaceVerificationViewModel : ViewModel() {
         viewModelScope.launch {
             _isProcessing.value = true
             stableFrameCount = 0
-            _progress.value = 0f
+            _progress.floatValue = 0f
 
-            // Simulate image capture
-            delay(200)
+            captureImageFromCamera { imageBytes ->
+                _capturedImages.add(imageBytes)
 
-            // Add captured image (placeholder)
-            _capturedImages.add(ByteArray(0))
+                _currentStep.value = when (_currentStep.value) {
+                    FaceVerificationStep.CENTER -> FaceVerificationStep.LEFT_TURN
+                    FaceVerificationStep.LEFT_TURN -> FaceVerificationStep.RIGHT_TURN
+                    FaceVerificationStep.RIGHT_TURN -> FaceVerificationStep.COMPLETED
+                    FaceVerificationStep.COMPLETED -> FaceVerificationStep.COMPLETED
+                }
 
-            // Move to next step
-            _currentStep.value = when (_currentStep.value) {
-                FaceVerificationStep.CENTER -> FaceVerificationStep.LEFT_TURN
-                FaceVerificationStep.LEFT_TURN -> FaceVerificationStep.RIGHT_TURN
-                FaceVerificationStep.RIGHT_TURN -> FaceVerificationStep.COMPLETED
-                FaceVerificationStep.COMPLETED -> FaceVerificationStep.COMPLETED
+                viewModelScope.launch {
+                    delay(500)
+                    _isProcessing.value = false
+                }
             }
+        }
+    }
 
-            delay(500)
-            _isProcessing.value = false
+    private fun captureImageFromCamera(onImageCaptured: (ByteArray) -> Unit) {
+        context?.let { ctx ->
+            imageCapture?.let { capture ->
+                val outputStream = ByteArrayOutputStream()
+                val outputFileOptions = ImageCapture.OutputFileOptions.Builder(outputStream).build()
+
+                capture.takePicture(
+                    outputFileOptions,
+                    ContextCompat.getMainExecutor(ctx),
+                    object : ImageCapture.OnImageSavedCallback {
+                        override fun onImageSaved(output: ImageCapture.OutputFileResults) {
+                            val imageBytes = outputStream.toByteArray()
+                            onImageCaptured(imageBytes)
+                        }
+
+                        override fun onError(exception: ImageCaptureException) {
+                            onImageCaptured(ByteArray(0))
+                        }
+                    }
+                )
+            } ?: run {
+                onImageCaptured(ByteArray(0))
+            }
+        } ?: run {
+            onImageCaptured(ByteArray(0))
         }
     }
 
     private fun updateInstructions() {
         _instructionText.value = when (_currentStep.value) {
             FaceVerificationStep.CENTER -> {
-                if (_progress.value > 0f) "Hold still..." else "Position your face in the center"
+                if (_progress.floatValue > 0f) "Hold still..." else "Position your face in the center"
             }
             FaceVerificationStep.LEFT_TURN -> {
-                if (_progress.value > 0f) "Hold still..." else "Turn your head slowly to the left"
+                if (_progress.floatValue > 0f) "Hold still..." else "Turn your head slowly to the left"
             }
             FaceVerificationStep.RIGHT_TURN -> {
-                if (_progress.value > 0f) "Hold still..." else "Turn your head slowly to the right"
+                if (_progress.floatValue > 0f) "Hold still..." else "Turn your head slowly to the right"
             }
             FaceVerificationStep.COMPLETED -> "Verification completed!"
         }
     }
-
-    fun reset() {
-        _currentStep.value = FaceVerificationStep.CENTER
-        _facePosition.value = FacePosition()
-        _isProcessing.value = false
-        _capturedImages.clear()
-        _instructionText.value = "Position your face in the center"
-        _progress.value = 0f
-        stableFrameCount = 0
-    }
 }
+

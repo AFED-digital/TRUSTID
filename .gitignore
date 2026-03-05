@@ -54,3 +54,5 @@ Thumbs.db
 # Secrets
 secrets.properties
 apikey.properties
+/tasks/MEMORY.md
+/.claude/worktrees/unruffled-engelbart/

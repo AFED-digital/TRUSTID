@@ -23,7 +23,11 @@ android {
 }
 
 dependencies {
-    implementation(project(":trustid-sdk-core"))
+    implementation("com.google.mlkit:face-detection:16.1.5")
+    implementation(project(":trustid-sdk-core"))  // Fixed extra parenthesis
+    implementation("androidx.camera:camera-core:1.3.1")
+    implementation("androidx.camera:camera-camera2:1.3.1")
+    implementation("androidx.camera:camera-lifecycle:1.3.1")
     
     implementation(libs.kotlin.stdlib)
     implementation(libs.kotlinx.coroutines.android)

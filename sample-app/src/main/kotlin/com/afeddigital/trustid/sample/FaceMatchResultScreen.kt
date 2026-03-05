@@ -64,7 +64,7 @@ fun FaceMatchResultScreen(
     onCancel: () -> Unit       // abandon verification
 ) {
     val resultColor = if (isMatch) GreenPass else RedFail
-    val resultEmoji = if (isMatch) "✅" else "❌"
+    val resultEmoji = if (isMatch) "" else ""
     val resultTitle = if (isMatch) "Identity Verified" else "Verification Failed"
     val resultDesc  = if (isMatch)
         "Your face matches the photo on your MyKad. You may proceed."
