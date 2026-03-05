@@ -3,6 +3,7 @@ package com.afeddigital.trustid.sample
 import android.graphics.Bitmap
 import android.widget.Toast
 import androidx.camera.core.CameraSelector
+import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.ImageCapture
 import androidx.camera.core.ImageCaptureException
 import androidx.camera.core.Preview
@@ -58,6 +59,8 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.text.font.FontWeight
+import com.afeddigital.trustid.camera.FaceDetectionAnalyzer
+import com.afeddigital.trustid.core.FacePosition
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -118,6 +121,11 @@ fun SelfieCaptureScreen(
     )
 
     val isProcessing = state is FaceMatchState.Processing
+    var isCapturing by remember { mutableStateOf(false) }
+
+    // Auto-capture debounce logic
+    var consecutiveGoodDetectionFrames by remember { mutableStateOf(0) }
+    var currentFacePosition by remember { mutableStateOf<FacePosition?>(null) }
 
     Box(
         modifier = Modifier
@@ -147,11 +155,33 @@ fun SelfieCaptureScreen(
                             .build()
                         imageCapture = capture
 
+                        val imageAnalysis = ImageAnalysis.Builder()
+                            .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
+                            .build()
+                            
+                        imageAnalysis.setAnalyzer(executor, FaceDetectionAnalyzer(
+                            onFaceDetected = { face ->
+                                currentFacePosition = face
+                                if (!isProcessing && !isCapturing && face.confidence > 0.8f) {
+                                    consecutiveGoodDetectionFrames++
+                                    // Need 3 consecutive good frames
+                                    if (consecutiveGoodDetectionFrames >= 3) {
+                                        isCapturing = true
+                                        captureAndMatch(context, executor, imageCapture, viewModel, onComplete = { isCapturing = false })
+                                        consecutiveGoodDetectionFrames = 0
+                                    }
+                                } else {
+                                    consecutiveGoodDetectionFrames = 0
+                                }
+                            }
+                        ))
+
                         cameraProvider.unbindAll()
                         cameraProvider.bindToLifecycle(
                             lifecycleOwner,
                             CameraSelector.DEFAULT_FRONT_CAMERA,
                             preview,
+                            imageAnalysis,
                             capture
                         )
                     } catch (e: Exception) {
@@ -241,9 +271,10 @@ fun SelfieCaptureScreen(
                 letterSpacing = 1.2.sp
             )
             Spacer(modifier = Modifier.height(4.dp))
+            val isFaceGood = (currentFacePosition?.confidence ?: 0f) > 0.8f
             Text(
-                "Position your face inside the oval",
-                color = Color.White,
+                if (isFaceGood && !isProcessing && !isCapturing) "Hold steady..." else "Position your face inside the oval",
+                color = if (isFaceGood) Color(0xFF0D6E6E) else Color.White,
                 fontSize = 14.sp,
                 textAlign = TextAlign.Center
             )
@@ -302,41 +333,51 @@ fun SelfieCaptureScreen(
                 modifier = Modifier.padding(horizontal = 40.dp)
             )
 
-            // Shutter button
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier.size(80.dp)
-            ) {
-                Canvas(modifier = Modifier.fillMaxSize()) {
-                    drawCircle(color = Color.White.copy(alpha = 0.2f))
-                }
-                Button(
-                    onClick = {
-                        captureAndMatch(
-                            context    = context,
-                            executor   = executor,
-                            capture    = imageCapture,
-                            viewModel  = viewModel
-                        )
-                    },
-                    enabled  = !isProcessing,
-                    shape    = CircleShape,
-                    modifier = Modifier.size(66.dp),
-                    colors   = ButtonDefaults.buttonColors(
-                        containerColor = Color.White,
-                        disabledContainerColor = Color.White.copy(alpha = 0.4f)
-                    ),
-                    contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp)
+            // Auto capturing indication
+            if (isCapturing || isProcessing) {
+                CircularProgressIndicator(
+                    color = Color.White,
+                    modifier = Modifier.size(56.dp),
+                    strokeWidth = 3.dp
+                )
+            } else {
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier.size(80.dp)
                 ) {
-                    Text(
-                        "📸",
-                        fontSize = 28.sp
-                    )
+                    Canvas(modifier = Modifier.fillMaxSize()) {
+                        drawCircle(color = Color.White.copy(alpha = 0.2f))
+                    }
+                    Button(
+                        onClick = {
+                            isCapturing = true
+                            captureAndMatch(
+                                context    = context,
+                                executor   = executor,
+                                capture    = imageCapture,
+                                viewModel  = viewModel,
+                                onComplete = { isCapturing = false }
+                            )
+                        },
+                        enabled  = !isProcessing && !isCapturing,
+                        shape    = CircleShape,
+                        modifier = Modifier.size(66.dp),
+                        colors   = ButtonDefaults.buttonColors(
+                            containerColor = Color.White,
+                            disabledContainerColor = Color.White.copy(alpha = 0.4f)
+                        ),
+                        contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp)
+                    ) {
+                        Text(
+                            "📸",
+                            fontSize = 28.sp
+                        )
+                    }
                 }
             }
 
             Text(
-                "Tap to capture",
+                "Auto capturing when face is detected",
                 color = Color.White.copy(alpha = 0.5f),
                 fontSize = 12.sp
             )
@@ -350,11 +391,13 @@ private fun captureAndMatch(
     context: android.content.Context,
     executor: Executor,
     capture: ImageCapture?,
-    viewModel: FaceMatchViewModel
+    viewModel: FaceMatchViewModel,
+    onComplete: () -> Unit
 ) {
     if (capture == null) {
         Timber.w("ImageCapture not ready")
         Toast.makeText(context, "Camera not ready, try again", Toast.LENGTH_SHORT).show()
+        onComplete()
         return
     }
 
@@ -380,12 +423,14 @@ private fun captureAndMatch(
                     Toast.makeText(context, "️ Could not read selfie, try again", Toast.LENGTH_SHORT).show()
                 } finally {
                     outputFile.delete()
+                    onComplete()
                 }
             }
 
             override fun onError(exception: ImageCaptureException) {
                 Timber.e(exception, "Selfie capture failed")
                 Toast.makeText(context, "️ Capture failed, try again", Toast.LENGTH_SHORT).show()
+                onComplete()
             }
         }
     )
