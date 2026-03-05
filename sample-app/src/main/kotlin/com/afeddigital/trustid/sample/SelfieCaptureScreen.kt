@@ -136,12 +136,10 @@ fun SelfieCaptureScreen(
         // ── Camera Preview ────────────────────────────────────────────────────
         AndroidView(
             factory = { ctx ->
-                PreviewView(ctx).apply {
+                val previewView = PreviewView(ctx).apply {
                     implementationMode = PreviewView.ImplementationMode.COMPATIBLE
                 }
-            },
-            modifier = Modifier.fillMaxSize(),
-            update = { previewView ->
+
                 cameraProviderFuture.addListener({
                     try {
                         val cameraProvider = cameraProviderFuture.get()
@@ -162,7 +160,8 @@ fun SelfieCaptureScreen(
                         imageAnalysis.setAnalyzer(executor, FaceDetectionAnalyzer(
                             onFaceDetected = { face ->
                                 currentFacePosition = face
-                                if (!isProcessing && !isCapturing && face.confidence > 0.8f) {
+                                val currentlyProcessing = viewModel.state.value is FaceMatchState.Processing
+                                if (!currentlyProcessing && !isCapturing && face.confidence > 0.8f) {
                                     consecutiveGoodDetectionFrames++
                                     // Need 3 consecutive good frames
                                     if (consecutiveGoodDetectionFrames >= 3) {
@@ -188,7 +187,10 @@ fun SelfieCaptureScreen(
                         Timber.e(e, "Camera bind failed")
                     }
                 }, executor)
-            }
+
+                previewView
+            },
+            modifier = Modifier.fillMaxSize()
         )
 
         // ── Oval overlay with dark mask ───────────────────────────────────────
