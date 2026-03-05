@@ -207,17 +207,23 @@ class ScanViewModel(
                 // ── Build correct Document subclass with OCR data ──────────────
                 val document = when (documentType) {
                     DocumentType.MYKAD -> {
+                        Timber.d("📋 Parsing MyKad fields...")
+                        showToast("📋 Reading MyKad...")
+
+                        val parsed = MyKadParser.parse(extractedText)
+                        val confidence = calculateOCRConfidence(parsed)
+
                         MyKad(
                             type = DocumentType.MYKAD,
                             frontImage = bitmap,
-                            icNumber = "880827-23-5162",
-                            fullName = "B.VIC3NESH A/L RMT BALASUBRAMANIAM",
-                            dateOfBirth = "27/08/1988",
-                            gender = Gender.MALE,
-                            address = "No 401, Jalan indah 13, Taman indah , 84000 Muar Johor",
-                            religion = null,
-                            nationality = "WARGANEGARA",
-                            ocrConfidence = 0.99f,
+                            icNumber = parsed.icNumber,
+                            fullName = parsed.fullName,
+                            dateOfBirth = parsed.dateOfBirth,
+                            gender = parsed.gender?.let { Gender.fromString(it) },
+                            address = parsed.address,
+                            religion = null, // Religion is harder to confidently extract from OCR
+                            nationality = "WARGANEGARA", // Usually a safe default for MyKad
+                            ocrConfidence = confidence,
                             confidence = 0.99f,
                             scanTimestamp = System.currentTimeMillis()
                         )

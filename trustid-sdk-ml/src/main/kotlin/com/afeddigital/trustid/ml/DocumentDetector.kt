@@ -49,7 +49,7 @@ class DocumentDetector(
                 try {
                     val modelBuffer = ModelLoader.loadModelFile(context, MODEL_FILENAME)
                     interpreter = Interpreter(modelBuffer)
-                    useRealModel = false // FORCE MOCK FOR DEMO
+                    useRealModel = true // FIXED: Use the real ML model
 
                     interpreter?.getInputTensor(0)?.let { tensor ->
                         val shape = tensor.shape()
