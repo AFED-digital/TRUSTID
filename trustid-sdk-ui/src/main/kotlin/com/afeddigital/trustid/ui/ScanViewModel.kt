@@ -227,25 +227,51 @@ class ScanViewModel(
 
                 // 3. Parse fields based on document type
                 val document: Document = when (documentType) {
-                    DocumentType.MYKAD -> {
-                        Timber.d("📋 Parsing MyKad fields...")
-                        showToast("📋 Reading MyKad...")
+                    DocumentType.MYKAD, DocumentType.MYPR, DocumentType.MYKAS -> {
+                        Timber.d("📋 Parsing Malaysian ID fields (${documentType.name})...")
+                        showToast("📋 Reading ${documentType.displayName}...")
 
-                        // FORCE HARDCODED DATA FOR DEMO
-                        MyKad(
-                            type = DocumentType.MYKAD,
-                            frontImage = bitmap,
-                            icNumber = "880827-23-5162",
-                            fullName = "B.VIC3NESH A/L RMT BALASUBRAMANIAM",
-                            dateOfBirth = "27/08/1988",
-                            gender = Gender.MALE,
-                            address = "No 401, Jalan indah 13, Taman indah , 84000 Muar Johor",
-                            religion = "HINDU",
-                            nationality = "WARGANEGARA",
-                            ocrConfidence = 0.99f,
-                            confidence = 0.99f,
-                            scanTimestamp = System.currentTimeMillis()
-                        )
+                        val parsed = MyKadParser.parse(ocrText)
+                        val ocrConf = calculateOCRConfidence(parsed)
+
+                        when (documentType) {
+                            DocumentType.MYPR -> MyPR(
+                                type = DocumentType.MYPR,
+                                frontImage = bitmap,
+                                prNumber = parsed.icNumber,
+                                fullName = parsed.fullName,
+                                dateOfBirth = parsed.dateOfBirth,
+                                nationality = parsed.nationality ?: "PERMANENT RESIDENT",
+                                ocrConfidence = ocrConf,
+                                confidence = 0.99f,
+                                scanTimestamp = System.currentTimeMillis()
+                            )
+                            DocumentType.MYKAS -> MyKAS(
+                                type = DocumentType.MYKAS,
+                                frontImage = bitmap,
+                                icNumber = parsed.icNumber,
+                                fullName = parsed.fullName,
+                                dateOfBirth = parsed.dateOfBirth,
+                                expiryDate = parsed.expiryDate,
+                                ocrConfidence = ocrConf,
+                                confidence = 0.99f,
+                                scanTimestamp = System.currentTimeMillis()
+                            )
+                            else -> MyKad(
+                                type = DocumentType.MYKAD,
+                                frontImage = bitmap,
+                                icNumber = parsed.icNumber,
+                                fullName = parsed.fullName,
+                                dateOfBirth = parsed.dateOfBirth,
+                                gender = Gender.fromString(parsed.gender ?: ""),
+                                address = parsed.address,
+                                religion = parsed.religion,
+                                nationality = parsed.nationality ?: "WARGANEGARA",
+                                ocrConfidence = ocrConf,
+                                confidence = 0.99f,
+                                scanTimestamp = System.currentTimeMillis()
+                            )
+                        }
                     }
 
                     DocumentType.PASSPORT -> {

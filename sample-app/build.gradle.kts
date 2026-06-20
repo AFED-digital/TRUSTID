@@ -3,6 +3,8 @@ plugins {
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.hilt.android)
     alias(libs.plugins.ksp)
+    alias(libs.plugins.google.services)
+    alias(libs.plugins.firebase.appdistribution)
 }
 
 android {
@@ -20,12 +22,26 @@ android {
     }
 
     buildTypes {
+        debug {
+            firebaseAppDistribution {
+                artifactType        = "APK"
+                releaseNotesFile    = "release-notes.txt"
+                testers             = "viknesh@afeddigital.com"   // comma-separate for multiple
+                // groups = "qa-team"                             // or use a tester group name
+            }
+        }
         release {
             isMinifyEnabled = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+            firebaseAppDistribution {
+                artifactType        = "APK"
+                releaseNotesFile    = "release-notes.txt"
+                testers             = "viknesh@afeddigital.com"
+                // groups = "qa-team"
+            }
         }
     }
 
@@ -60,6 +76,7 @@ configurations.all {
 
 dependencies {
     implementation(project(":trustid-sdk"))
+    implementation(libs.mlkit.text.recognition)
     
     implementation(libs.kotlin.stdlib)
     implementation(libs.kotlinx.coroutines.android)
@@ -76,6 +93,11 @@ dependencies {
     implementation(libs.androidx.compose.material3)
     
     implementation(libs.timber)
+    implementation("androidx.exifinterface:exifinterface:1.3.7")
+
+    // Firebase
+    implementation(platform("com.google.firebase:firebase-bom:33.7.0"))
+    implementation("com.google.firebase:firebase-analytics")
     
     implementation(libs.dagger.hilt.android)
     implementation(libs.androidx.hilt.navigation.compose)

@@ -53,6 +53,9 @@ data class Passport(
     val gender: Gender? = null,
     val nationality: String? = null,
     val expiryDate: String? = null,
+    // VIZ-only fields (not encoded in MRZ)
+    val placeOfBirth: String? = null,
+    val dateOfIssue: String? = null,
     val mrzLine1: String? = null,
     val mrzLine2: String? = null,
     val mrzValid: Boolean = false,

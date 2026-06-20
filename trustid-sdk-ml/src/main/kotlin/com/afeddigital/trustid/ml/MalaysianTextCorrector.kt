@@ -1,12 +1,14 @@
 package com.afeddigital.trustid.ml
 
-import timber.log.Timber
+import com.afeddigital.trustid.core.SDKLogger
+import com.afeddigital.trustid.core.sdkTag
 
 /**
  * Corrects common OCR mistakes in Malaysian documents
  * Based on BlinkID's confusion patterns
  */
 class MalaysianTextCorrector {
+    private val tag = sdkTag()
 
     fun correctText(text: String, isAlphabetic: Boolean): String {
         if (text.isEmpty()) return text
@@ -79,7 +81,7 @@ class MalaysianTextCorrector {
             }
         }
 
-        Timber.d("Corrected ${fields.size} fields")
+        SDKLogger.d(tag, "Corrected ${fields.size} fields")
         return corrected
     }
 }

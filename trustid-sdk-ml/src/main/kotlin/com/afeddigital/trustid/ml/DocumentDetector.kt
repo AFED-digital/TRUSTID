@@ -22,6 +22,7 @@ class DocumentDetector(
     private var isInitialized = false
     private var interpreter: Interpreter? = null
     private var useRealModel = false
+    private val debugMode = false
 
     private var inputImageWidth = 224
     private var inputImageHeight = 224
@@ -32,12 +33,11 @@ class DocumentDetector(
         private const val MODEL_FILENAME = "optimized_document_classification_model.tflite"
 
         // Minimum confidence for a non-UNKNOWN class to be considered a detection.
-        // Lowered from 0.25f → 0.15f: with correct [0,1] normalization, real documents
-        // score in the 15-25% range initially. Raise back to 0.25f once detection is stable.
-        private const val NON_UNKNOWN_THRESHOLD = 0.05f
+        private const val NON_UNKNOWN_THRESHOLD = 0.10f
 
-        // Only reject if UNKNOWN is extremely dominant (model completely unsure).
-        private const val UNKNOWN_DOMINANCE_LIMIT = 0.70f
+        // Reject frame if UNKNOWN score is above this — background/no-card scenes
+        // typically have UNKNOWN ~0.55–0.72; a real card suppresses UNKNOWN below ~0.55.
+        private const val UNKNOWN_DOMINANCE_LIMIT = 0.60f
     }
 
     suspend fun initialize() = withContext(Dispatchers.IO) {
@@ -96,13 +96,13 @@ class DocumentDetector(
         if (!isInitialized) return@withContext ScanResult.Error("Detector not initialized")
 
         try {
-            // 🔧 Fix 90° camera rotation
-            val rotatedBitmap = rotateBitmap(image, 270f)
-            
-            val preprocessed = preprocessImage(rotatedBitmap)
-            
+            // CameraManager already applies imageInfo.rotationDegrees — no additional rotation needed here
+            val preprocessed = preprocessImage(image)
+
             // Output debug images for validation
-            saveDebugImages(rotatedBitmap, preprocessed)
+            if (debugMode) {
+                saveDebugImages(image, preprocessed)
+            }
 
             val (documentType, confidence) = if (useRealModel) {
                 runRealInference(preprocessed)
@@ -247,12 +247,10 @@ class DocumentDetector(
                     }
                 }
 
-                // AMBIGUITY CHECK: gap < 5% means model is genuinely confused between classes
-                // Lowered from 0.10f → 0.05f to allow weaker-but-valid detections through
-                if (bestConf - secondBestConf < 0.05f) {
-                    Timber.d("Ambiguous detection: #1=${"%.2f".format(bestConf)} vs #2=${"%.2f".format(secondBestConf)} (gap < 0.05)")
-                    return@let Pair(null, bestConf)
-                }
+                // Ambiguity check removed: this model produces consistently close scores
+                // between the top non-UNKNOWN classes (gap < 5% on every frame), so the
+                // check was blocking ALL detections. Trust NON_UNKNOWN_THRESHOLD instead.
+                Timber.d("Best non-UNKNOWN: #1=${"%.2f".format(bestConf)} vs #2=${"%.2f".format(secondBestConf)}")
 
                 val documentType = if (bestIndex >= 0 && bestIndex < allTypes.size) {
                     allTypes[bestIndex]

@@ -18,6 +18,9 @@ object PassportMRZParser {
         val dateOfBirth: String? = null,
         val gender: String? = null,
         val expiryDate: String? = null,
+        // VIZ-only fields (not in MRZ)
+        val placeOfBirth: String? = null,
+        val dateOfIssue: String? = null,
         val mrzLine1: String? = null,
         val mrzLine2: String? = null,
         val isValid: Boolean = false
@@ -34,101 +37,225 @@ object PassportMRZParser {
      * @return Parsed passport data
      */
     fun parse(rawText: String): ParsedPassport {
-        Timber.d("🛂 Parsing Passport MRZ from OCR text")
+        Timber.d("🛂 Parsing Passport from OCR text")
         Timber.d("📄 Input text length: ${rawText.length} chars")
 
-        // Find MRZ lines (last 2 lines, each ~44 characters)
-        val lines = rawText.lines()
+        // Always attempt VIZ extraction — works regardless of MRZ quality
+        val vizResult = parseVIZ(rawText)
+
+        // Find MRZ lines (last 2 long lines, each ~44 characters)
+        val longLines = rawText.lines()
             .map { it.trim() }
             .filter { it.isNotEmpty() }
-            .filter { it.length >= 40 } // Allow some OCR error
+            .filter { it.length >= 40 }
 
-        if (lines.size < 2) {
-            Timber.w("️ Not enough MRZ lines found (need 2, found ${lines.size})")
-            return ParsedPassport()
+        if (longLines.size < 2) {
+            Timber.w("Not enough MRZ lines found — returning VIZ-only result")
+            return vizResult
         }
 
-        // Take last 2 lines (MRZ is always at bottom)
-        val mrzLine1 = lines[lines.size - 2]
-            .take(44)
-            .padEnd(44, '<')  // Pad if shorter
-
-        val mrzLine2 = lines[lines.size - 1]
-            .take(44)
-            .padEnd(44, '<')
+        val mrzLine1 = longLines[longLines.size - 2].take(44).padEnd(44, '<')
+        val mrzLine2 = longLines[longLines.size - 1].take(44).padEnd(44, '<')
 
         Timber.d("📝 MRZ Line 1: $mrzLine1")
         Timber.d("📝 MRZ Line 2: $mrzLine2")
 
-        // Validate MRZ format
         if (!isValidMRZFormat(mrzLine1, mrzLine2)) {
-            Timber.w("️ Invalid MRZ format")
-            return ParsedPassport(
-                mrzLine1 = mrzLine1,
-                mrzLine2 = mrzLine2,
-                isValid = false
-            )
+            Timber.w("Invalid MRZ format — returning VIZ-only result")
+            return vizResult.copy(mrzLine1 = mrzLine1, mrzLine2 = mrzLine2, isValid = false)
         }
 
-        try {
-            // Parse Line 1 (Names)
+        return try {
             val (surname, givenNames) = parseNames(mrzLine1)
-            val fullName = if (givenNames.isNotEmpty()) {
-                "$givenNames $surname"
-            } else {
-                surname
-            }.trim()
+            val mrzFullName = if (givenNames.isNotEmpty()) "$givenNames $surname" else surname
 
-            // Parse Line 2 (Details)
-            val passportNumber = mrzLine2.substring(0, 9)
-                .replace('<', ' ')
-                .trim()
+            val passportNumber = mrzLine2.substring(0, 9).replace('<', ' ').trim()
+            val nationality    = mrzLine2.substring(10, 13)
+            val dateOfBirth    = parseMRZDate(mrzLine2.substring(13, 19))
+            val gender         = parseGender(mrzLine2.substring(20, 21))
+            val expiryDate     = parseMRZDate(mrzLine2.substring(21, 27))
+            val isValid        = validateChecksums(mrzLine2)
 
-            val nationality = mrzLine2.substring(10, 13)
-
-            val dateOfBirth = parseMRZDate(mrzLine2.substring(13, 19))
-
-            val gender = parseGender(mrzLine2.substring(20, 21))
-
-            val expiryDate = parseMRZDate(mrzLine2.substring(21, 27))
-
-            // Validate checksums
-            val isValid = validateChecksums(mrzLine2)
-
-            val result = ParsedPassport(
-                passportNumber = passportNumber,
-                surname = surname,
-                givenNames = givenNames,
-                fullName = fullName,
-                nationality = nationality,
-                dateOfBirth = dateOfBirth,
-                gender = gender,
-                expiryDate = expiryDate,
-                mrzLine1 = mrzLine1,
-                mrzLine2 = mrzLine2,
-                isValid = isValid
+            // Merge: MRZ fields take priority; VIZ fills in any gaps
+            val merged = ParsedPassport(
+                passportNumber = passportNumber.ifBlank { vizResult.passportNumber },
+                surname        = surname.ifBlank { vizResult.surname },
+                givenNames     = givenNames.ifBlank { vizResult.givenNames },
+                fullName       = mrzFullName.ifBlank { vizResult.fullName },
+                nationality    = nationality.ifBlank { vizResult.nationality },
+                dateOfBirth    = dateOfBirth.ifBlank { vizResult.dateOfBirth },
+                gender         = gender.takeIf { it != "UNKNOWN" } ?: vizResult.gender,
+                expiryDate     = expiryDate.ifBlank { vizResult.expiryDate },
+                placeOfBirth   = vizResult.placeOfBirth,
+                dateOfIssue    = vizResult.dateOfIssue,
+                mrzLine1       = mrzLine1,
+                mrzLine2       = mrzLine2,
+                isValid        = isValid
             )
 
-            // Log extraction results
-            Timber.d(" Extraction complete:")
-            Timber.d("   Passport#: ${result.passportNumber}")
-            Timber.d("   Name: ${result.fullName}")
-            Timber.d("   Nationality: ${result.nationality}")
-            Timber.d("   DOB: ${result.dateOfBirth}")
-            Timber.d("   Gender: ${result.gender}")
-            Timber.d("   Expiry: ${result.expiryDate}")
-            Timber.d("   Valid: ${result.isValid}")
+            Timber.d("Extraction complete (MRZ+VIZ merge):")
+            Timber.d("  Passport#: ${merged.passportNumber}")
+            Timber.d("  Name: ${merged.fullName}")
+            Timber.d("  Nationality: ${merged.nationality}")
+            Timber.d("  DOB: ${merged.dateOfBirth}")
+            Timber.d("  Gender: ${merged.gender}")
+            Timber.d("  Expiry: ${merged.expiryDate}")
+            Timber.d("  PlaceOfBirth: ${merged.placeOfBirth}")
+            Timber.d("  Issued: ${merged.dateOfIssue}")
+            Timber.d("  MRZ valid: ${merged.isValid}")
 
-            return result
+            merged
 
         } catch (e: Exception) {
-            Timber.e(e, "MRZ parsing failed")
-            return ParsedPassport(
-                mrzLine1 = mrzLine1,
-                mrzLine2 = mrzLine2,
-                isValid = false
-            )
+            Timber.e(e, "MRZ parsing failed — falling back to VIZ result")
+            vizResult.copy(mrzLine1 = mrzLine1, mrzLine2 = mrzLine2, isValid = false)
         }
+    }
+
+    /**
+     * Parse the VIZ (Visual Inspection Zone) — the human-readable printed fields
+     * above the MRZ. Useful when MRZ lines are unreadable or partially occluded.
+     *
+     * Malaysian passport VIZ field order (ICAO 9303 layout):
+     *   PASSPORT NO / SURNAME / GIVEN NAMES / NATIONALITY /
+     *   DOB / PLACE OF BIRTH / DATE OF ISSUE / DATE OF EXPIRY / GENDER
+     */
+    private fun parseVIZ(text: String): ParsedPassport {
+        Timber.d("👁 Parsing VIZ fields")
+        val upper = text.uppercase()
+
+        // Passport number: Malaysian format A12345678 (letter + 8 digits)
+        val passportNumber = Regex("""[A-Z]\d{8}""").find(text)?.value
+
+        // Names — look for labels first, then fall back to uppercase name blocks
+        val surname = extractAfterLabel(text, listOf("SURNAME", "NOM DE FAMILLE", "NAMA KELUARGA"))
+        val givenNames = extractAfterLabel(text, listOf("GIVEN NAME", "PRENOM", "NAMA PERTAMA"))
+        val fullName = when {
+            surname != null && givenNames != null -> "$givenNames $surname"
+            surname != null -> surname
+            givenNames != null -> givenNames
+            else -> extractFallbackName(text)
+        }?.trim()
+
+        // Nationality
+        val nationality = when {
+            upper.contains("MALAYSIA") -> "MALAYSIA"
+            upper.contains("MYS") -> "MYS"
+            else -> extractAfterLabel(text, listOf("NATIONALITY", "NATIONALITE", "KEWARGANEGARAAN"))
+        }
+
+        // Dates — Malaysian passport prints dates as "DD MMM YYYY" (e.g., 12 JAN 1990)
+        val datePattern = Regex(
+            """\b(\d{1,2})\s+(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)\s+(\d{4})\b""",
+            RegexOption.IGNORE_CASE
+        )
+        val allDates = datePattern.findAll(text).map { m ->
+            "${m.groupValues[1].padStart(2,'0')}/${monthToNum(m.groupValues[2])}/${m.groupValues[3]}"
+        }.toList()
+        Timber.d("VIZ dates found: $allDates")
+
+        // DOB — labelled or earliest date heuristic
+        val dateOfBirth = extractDateAfterLabel(text, listOf("DATE OF BIRTH", "DATE DE NAISSANCE", "TARIKH LAHIR"))
+            ?: allDates.minOrNull()
+
+        // Issue date
+        val dateOfIssue = extractDateAfterLabel(text, listOf("DATE OF ISSUE", "DATE DE DELIVRANCE", "TARIKH KELUARAN"))
+
+        // Expiry date — labelled or latest date heuristic
+        val expiryDate = extractDateAfterLabel(text, listOf("DATE OF EXPIRY", "DATE D'EXPIRATION", "TARIKH LUPUT"))
+            ?: allDates.maxOrNull()
+
+        // Place of birth
+        val placeOfBirth = extractAfterLabel(text, listOf("PLACE OF BIRTH", "LIEU DE NAISSANCE", "TEMPAT LAHIR"))
+
+        // Gender — Malaysian passport prints LELAKI / PEREMPUAN
+        val gender = when {
+            upper.contains("LELAKI") -> "MALE"
+            upper.contains("PEREMPUAN") -> "FEMALE"
+            upper.contains(Regex("""\bM\b""")) -> "MALE"
+            upper.contains(Regex("""\bF\b""")) -> "FEMALE"
+            else -> null
+        }
+
+        Timber.d("VIZ result: passport=$passportNumber name=$fullName dob=$dateOfBirth expiry=$expiryDate")
+
+        return ParsedPassport(
+            passportNumber = passportNumber,
+            surname        = surname,
+            givenNames     = givenNames,
+            fullName       = fullName,
+            nationality    = nationality,
+            dateOfBirth    = dateOfBirth,
+            gender         = gender,
+            expiryDate     = expiryDate,
+            placeOfBirth   = placeOfBirth,
+            dateOfIssue    = dateOfIssue,
+            isValid        = false // VIZ alone has no checksum validation
+        )
+    }
+
+    /** Extract the value on the line after a label keyword. */
+    private fun extractAfterLabel(text: String, labels: List<String>): String? {
+        val lines = text.lines().map { it.trim() }.filter { it.isNotEmpty() }
+        for (i in lines.indices) {
+            val lineUpper = lines[i].uppercase()
+            if (labels.any { lineUpper.contains(it) }) {
+                // Value may be on same line after a colon/slash, or on the next line
+                val colonSplit = lines[i].split(Regex("""[:/]"""), 2)
+                if (colonSplit.size == 2 && colonSplit[1].trim().length >= 2) {
+                    return colonSplit[1].trim().takeIf { it.isNotBlank() }
+                }
+                if (i + 1 < lines.size) {
+                    val next = lines[i + 1].trim()
+                    if (next.length >= 2 && next.all { it.isLetter() || it.isWhitespace() || it == '-' || it == '\'' }) {
+                        return next
+                    }
+                }
+            }
+        }
+        return null
+    }
+
+    /** Extract a DD/MM/YYYY date following a label. */
+    private fun extractDateAfterLabel(text: String, labels: List<String>): String? {
+        val datePattern = Regex(
+            """\b(\d{1,2})\s+(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)\s+(\d{4})\b""",
+            RegexOption.IGNORE_CASE
+        )
+        val lines = text.lines().map { it.trim() }.filter { it.isNotEmpty() }
+        for (i in lines.indices) {
+            val lineUpper = lines[i].uppercase()
+            if (labels.any { lineUpper.contains(it) }) {
+                // Check same line and next 2 lines for a date
+                for (j in i..minOf(i + 2, lines.size - 1)) {
+                    datePattern.find(lines[j])?.let { m ->
+                        return "${m.groupValues[1].padStart(2,'0')}/${monthToNum(m.groupValues[2])}/${m.groupValues[3]}"
+                    }
+                }
+            }
+        }
+        return null
+    }
+
+    /** Last-resort name extraction: first long uppercase word sequence that isn't a keyword. */
+    private fun extractFallbackName(text: String): String? {
+        val skipWords = setOf("MALAYSIA", "PASSPORT", "NATIONALITY", "SURNAME", "GIVEN",
+            "BIRTH", "ISSUE", "EXPIRY", "GENDER", "PLACE", "DATE", "WARGANEGARA")
+        return text.lines()
+            .map { it.trim() }
+            .firstOrNull { line ->
+                line.length in 4..50 &&
+                line.all { it.isUpperCase() || it.isWhitespace() || it == '-' || it == '\'' } &&
+                line.any { it.isLetter() } &&
+                skipWords.none { line.contains(it) }
+            }
+    }
+
+    private fun monthToNum(month: String): String = when (month.uppercase()) {
+        "JAN" -> "01"; "FEB" -> "02"; "MAR" -> "03"; "APR" -> "04"
+        "MAY" -> "05"; "JUN" -> "06"; "JUL" -> "07"; "AUG" -> "08"
+        "SEP" -> "09"; "OCT" -> "10"; "NOV" -> "11"; "DEC" -> "12"
+        else  -> "00"
     }
 
     /**

@@ -48,8 +48,7 @@ fun FaceVerificationScreen(
     onBack: () -> Unit = {},
     viewModel: FaceVerificationViewModel = viewModel()
 ) {
-    val currentStep by viewModel.currentStep
-    val facePosition by viewModel.facePosition
+    val livenessState by viewModel.livenessState
     val isProcessing by viewModel.isProcessing
     val instructionText by viewModel.instructionText
     val progress by viewModel.progress
@@ -58,8 +57,8 @@ fun FaceVerificationScreen(
     val imageSaver = remember { ImageSaver(context) }
 
 
-    LaunchedEffect(currentStep) {
-        if (currentStep == FaceVerificationStep.COMPLETED) {
+    LaunchedEffect(livenessState) {
+        if (livenessState is com.afeddigital.trustid.ml.face.LivenessState.Success) {
             delay(1000)
             val savedPaths = imageSaver.saveFaceVerificationImages(viewModel.capturedImages)
             savedPaths.forEach { path ->
@@ -111,7 +110,7 @@ fun FaceVerificationScreen(
 
 
         StepIndicator(
-            currentStep = currentStep,
+            livenessState = livenessState,
             modifier = Modifier
                 .align(Alignment.TopCenter)
                 .padding(top = 120.dp)
@@ -119,7 +118,7 @@ fun FaceVerificationScreen(
 
         // Face Guide Overlay Component
         FaceGuideOverlay(
-            currentStep = currentStep,
+            livenessState = livenessState,
             progress = progress,
             isProcessing = isProcessing,
             modifier = Modifier.fillMaxSize()
@@ -144,7 +143,7 @@ fun FaceVerificationScreen(
     }
 }
 
-// INTEGRATED CAMERA SETUP WITH FACE DETECTION
+@androidx.annotation.OptIn(androidx.camera.core.ExperimentalGetImage::class)
 private fun setupCameraWithFaceDetection(
     previewView: PreviewView,
     lifecycleOwner: androidx.lifecycle.LifecycleOwner,
@@ -166,16 +165,6 @@ private fun setupCameraWithFaceDetection(
         // Connect imageCapture to ViewModel so it can take real JPEG photos
         viewModel.setImageCapture(imageCapture, context)
 
-        val faceAnalyzer = FaceDetectionAnalyzer(
-            onFaceDetected = { position ->
-                viewModel.updateFacePosition(position)
-            },
-            onImageCaptured = { _ ->
-                // Image capture is handled internally by FaceVerificationViewModel
-            }
-        )
-
-
         val imageAnalysis = ImageAnalysis.Builder()
             .setOutputImageFormat(ImageAnalysis.OUTPUT_IMAGE_FORMAT_YUV_420_888)
             .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
@@ -183,7 +172,17 @@ private fun setupCameraWithFaceDetection(
 
         imageAnalysis.setAnalyzer(
             ContextCompat.getMainExecutor(context),
-            faceAnalyzer
+            androidx.camera.core.ImageAnalysis.Analyzer { imageProxy ->
+                val mediaImage = imageProxy.image
+                if (mediaImage != null) {
+                    val inputImage = com.google.mlkit.vision.common.InputImage.fromMediaImage(mediaImage, imageProxy.imageInfo.rotationDegrees)
+                    viewModel.livenessDetector.processImage(inputImage) {
+                        imageProxy.close()
+                    }
+                } else {
+                    imageProxy.close()
+                }
+            }
         )
 
         val cameraSelector = CameraSelector.DEFAULT_FRONT_CAMERA
@@ -207,15 +206,16 @@ private fun setupCameraWithFaceDetection(
 // StepIndicator Component
 @Composable
 private fun StepIndicator(
-    currentStep: FaceVerificationStep,
+    livenessState: com.afeddigital.trustid.ml.face.LivenessState,
     modifier: Modifier = Modifier
 ) {
+    val stepInfo = getStepInfo(livenessState)
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier
     ) {
         Text(
-            text = "STEP ${getStepNumber(currentStep)} OF 3",
+            text = "STEP ${stepInfo.first} OF ${stepInfo.second}",
             color = Color(0xFF00BCD4),
             fontSize = 14.sp,
             fontWeight = FontWeight.Medium,
@@ -227,10 +227,10 @@ private fun StepIndicator(
         Row(
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            repeat(3) { index ->
+            repeat(stepInfo.second) { index ->
                 StepDot(
-                    isCompleted = index < getStepNumber(currentStep),
-                    isCurrent = index == getStepNumber(currentStep) - 1
+                    isCompleted = index < stepInfo.first - 1,
+                    isCurrent = index == stepInfo.first - 1
                 )
             }
         }
@@ -264,7 +264,7 @@ private fun StepDot(
 // FaceGuideOverlay Component
 @Composable
 private fun FaceGuideOverlay(
-    currentStep: FaceVerificationStep,
+    livenessState: com.afeddigital.trustid.ml.face.LivenessState,
     progress: Float,
     isProcessing: Boolean,
     modifier: Modifier = Modifier
@@ -328,12 +328,12 @@ private fun FaceGuideOverlay(
         }
 
         // Direction indicators
-        drawDirectionIndicators(currentStep, center, ovalWidth, ovalHeight)
+        drawDirectionIndicators(livenessState, center, ovalWidth, ovalHeight)
     }
 }
 
 private fun DrawScope.drawDirectionIndicators(
-    currentStep: FaceVerificationStep,
+    livenessState: com.afeddigital.trustid.ml.face.LivenessState,
     center: Offset,
     ovalWidth: Float,
     ovalHeight: Float
@@ -341,24 +341,26 @@ private fun DrawScope.drawDirectionIndicators(
     val arrowSize = 40.dp.toPx()
     val arrowDistance = ovalWidth / 2 + 60.dp.toPx()
 
-    when (currentStep) {
-        FaceVerificationStep.LEFT_TURN -> {
-            drawArrow(
-                center = Offset(center.x - arrowDistance, center.y),
-                size = arrowSize,
-                direction = -90f,
-                color = Color(0xFF00BCD4)
-            )
+    if (livenessState is com.afeddigital.trustid.ml.face.LivenessState.ActiveChallenge) {
+        when (livenessState.challenge) {
+            com.afeddigital.trustid.ml.face.LivenessChallenge.TURN_HEAD_LEFT -> {
+                drawArrow(
+                    center = Offset(center.x - arrowDistance, center.y),
+                    size = arrowSize,
+                    direction = -90f,
+                    color = Color(0xFF00BCD4)
+                )
+            }
+            com.afeddigital.trustid.ml.face.LivenessChallenge.TURN_HEAD_RIGHT -> {
+                drawArrow(
+                    center = Offset(center.x + arrowDistance, center.y),
+                    size = arrowSize,
+                    direction = 90f,
+                    color = Color(0xFF00BCD4)
+                )
+            }
+            else -> {}
         }
-        FaceVerificationStep.RIGHT_TURN -> {
-            drawArrow(
-                center = Offset(center.x + arrowDistance, center.y),
-                size = arrowSize,
-                direction = 90f,
-                color = Color(0xFF00BCD4)
-            )
-        }
-        else -> {}
     }
 }
 
@@ -446,11 +448,11 @@ private fun ProgressIndicator(
 }
 
 // Helper functions
-private fun getStepNumber(step: FaceVerificationStep): Int {
-    return when (step) {
-        FaceVerificationStep.CENTER -> 1
-        FaceVerificationStep.LEFT_TURN -> 2
-        FaceVerificationStep.RIGHT_TURN -> 3
-        FaceVerificationStep.COMPLETED -> 3
+private fun getStepInfo(state: com.afeddigital.trustid.ml.face.LivenessState): Pair<Int, Int> {
+    return when (state) {
+        is com.afeddigital.trustid.ml.face.LivenessState.ActiveChallenge -> Pair(state.challengeIndex + 1, state.totalChallenges)
+        is com.afeddigital.trustid.ml.face.LivenessState.ChallengePassed -> Pair(1, 1) // Temporary transition
+        is com.afeddigital.trustid.ml.face.LivenessState.Success -> Pair(3, 3) // Fully complete
+        else -> Pair(1, 2) // Default/Idle
     }
 }

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "91716171192",
+    "project_id": "truskid-7d136",
+    "storage_bucket": "truskid-7d136.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:91716171192:android:426fe28e11da5a34f88b4d",
+        "android_client_info": {
+          "package_name": "com.afeddigital.trustid.sample"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCjYU1fujxYHUaJ84x3fXabs2nAEjr__BY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

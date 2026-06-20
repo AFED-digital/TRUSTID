@@ -37,6 +37,7 @@ dependencies {
 
     //also add cameraX for PreviewView
     implementation(libs.androidx.camera.view)
+    implementation(libs.mlkit.text.recognition)
 
     implementation(libs.kotlin.stdlib)
     implementation(libs.kotlinx.coroutines.android)

@@ -67,6 +67,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import timber.log.Timber
+import androidx.exifinterface.media.ExifInterface
 import java.io.File
 import java.util.concurrent.Executor
 
@@ -415,11 +416,27 @@ private fun captureAndMatch(
                     val bitmap = android.graphics.BitmapFactory.decodeFile(outputFile.absolutePath)
                         ?: throw IllegalStateException("Failed to decode selfie bitmap")
 
-                    // Front camera mirrors horizontally — flip back to natural orientation
-                    val matrix = android.graphics.Matrix().apply { postScale(-1f, 1f) }
-                    val flipped = Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, matrix, true)
+                    // Read EXIF rotation — BitmapFactory.decodeFile ignores it,
+                    // so we must apply it manually to get an upright face.
+                    val exif = ExifInterface(outputFile.absolutePath)
+                    val rotation = when (exif.getAttributeInt(
+                        ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL
+                    )) {
+                        ExifInterface.ORIENTATION_ROTATE_90  -> 90f
+                        ExifInterface.ORIENTATION_ROTATE_180 -> 180f
+                        ExifInterface.ORIENTATION_ROTATE_270 -> 270f
+                        else                                 -> 0f
+                    }
 
-                    viewModel.onSelfieCaptured(flipped)
+                    // Apply EXIF rotation + front-camera horizontal mirror in one pass
+                    val matrix = android.graphics.Matrix().apply {
+                        if (rotation != 0f) postRotate(rotation)
+                        postScale(-1f, 1f) // front camera mirror correction
+                    }
+                    val corrected = Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, matrix, true)
+                    Timber.d("Selfie EXIF rotation=${rotation}° applied, result: ${corrected.width}x${corrected.height}")
+
+                    viewModel.onSelfieCaptured(corrected)
                 } catch (e: Exception) {
                     Timber.e(e, "Failed to process selfie")
                     Toast.makeText(context, "️ Could not read selfie, try again", Toast.LENGTH_SHORT).show()

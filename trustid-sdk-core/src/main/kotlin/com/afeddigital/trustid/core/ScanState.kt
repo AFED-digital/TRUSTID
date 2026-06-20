@@ -51,6 +51,11 @@ sealed class ScanState {
     ) : ScanState()
 
     /**
+     * Scanned object is not a supported ID document
+     */
+    object UnsupportedDocument : ScanState()
+
+    /**
      * Error occurred
      */
     data class Failed(

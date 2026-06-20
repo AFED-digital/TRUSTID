@@ -2,7 +2,8 @@ package com.afeddigital.trustid.ml
 
 import android.graphics.Bitmap
 import android.graphics.Matrix
-import timber.log.Timber
+import com.afeddigital.trustid.core.SDKLogger
+import com.afeddigital.trustid.core.sdkTag
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 
@@ -17,6 +18,7 @@ import java.nio.ByteOrder
  * - ByteBuffer conversion
  */
 class ImagePreprocessor {
+    private val tag = sdkTag()
 
     /**
      * Preprocess image for TFLite model
@@ -31,7 +33,7 @@ class ImagePreprocessor {
         inputSize: Int = DEFAULT_INPUT_SIZE,
         normalization: Normalization = Normalization.MINUS_ONE_TO_ONE
     ): ByteBuffer {
-        Timber.d("Preprocessing image: ${bitmap.width}x${bitmap.height} -> ${inputSize}x${inputSize}")
+        SDKLogger.d(tag, "Preprocessing image: ${bitmap.width}x${bitmap.height} -> ${inputSize}x${inputSize}")
 
         // Resize to model input size
         val resized = resizeImage(bitmap, inputSize, inputSize)
@@ -178,6 +180,16 @@ class ImagePreprocessor {
     }
 
     /**
+     * Specialized enhancement for OCR processing.
+     * Combines grayscale conversion and histogram stretching for maximum text contrast.
+     */
+    fun enhanceForOCR(bitmap: Bitmap): Bitmap {
+        SDKLogger.d(tag, "Enhancing image for OCR: ${bitmap.width}x${bitmap.height}")
+        val grayscale = toGrayscale(bitmap)
+        return enhanceContrast(grayscale)
+    }
+
+    /**
      * Enhance image contrast
      * Simple histogram stretching
      *
@@ -207,7 +219,10 @@ class ImagePreprocessor {
 
         // Stretch histogram
         val range = max - min
-        if (range == 0) return bitmap
+        if (range <= 10) {
+            SDKLogger.w(tag, "Low contrast image detected (range: $range). Skipping enhancement.")
+            return bitmap
+        }
 
         for (i in pixels.indices) {
             val pixel = pixels[i]

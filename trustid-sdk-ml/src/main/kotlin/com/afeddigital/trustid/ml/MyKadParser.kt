@@ -1,13 +1,17 @@
 package com.afeddigital.trustid.ml
 
-import timber.log.Timber
+import android.graphics.Rect
+import com.afeddigital.trustid.core.SDKLogger
+import com.afeddigital.trustid.core.sdkTag
+import kotlin.math.abs
 
 /**
- * Parser for extracting structured data from MyKad OCR text
- *
- * Extracts: IC Number, Full Name, Date of Birth, Gender, Address
+ * Parser for extracting structured data from MyKad OCR text.
+ * 
+ * Supports both raw text parsing and professional Spatial Parsing using TextBlock coordinates.
  */
 object MyKadParser {
+    private val tag = sdkTag()
 
     data class ParsedMyKad(
         val icNumber: String? = null,
@@ -16,253 +20,206 @@ object MyKadParser {
         val gender: String? = null,
         val address: String? = null,
         val religion: String? = null,
-        val nationality: String? = null
+        val nationality: String? = null,
+        val expiryDate: String? = null
     )
 
     /**
-     * Parse MyKad fields from OCR text
-     *
-     * @param rawText Raw OCR output from ML Kit
-     * @return Parsed MyKad data
+     * Advanced Spatial Parse: Uses layout information for higher accuracy.
      */
-    fun parse(rawText: String): ParsedMyKad {
-        Timber.d("📋 Parsing MyKad from OCR text")
-        Timber.d("📄 Input text length: ${rawText.length} chars")
+    fun parse(blocks: List<OCREngine.TextBlock>): ParsedMyKad {
+        SDKLogger.d(tag, "📋 Spatial Parsing MyKad from ${blocks.size} blocks")
+        
+        // 1. Identify anchors and distinct patterns
+        val icBlock = blocks.find { it.text.contains(Regex("""\d{6}[-\s]\d{2}[-\s]\d{4}""")) || it.text.contains(Regex("""\b\d{12}\b""")) }
+        val icNumber = icBlock?.let { extractICNumber(it.text) }
+
+        val namaAnchor = blocks.find { it.text.contains("NAMA", ignoreCase = true) }
+        val alamatAnchor = blocks.find { it.text.contains("ALAMAT", ignoreCase = true) }
+
+        // 2. Extract Name based on NAMA anchor proximity
+        val fullName = if (namaAnchor != null) {
+            extractNameSpatially(namaAnchor, blocks)
+        } else {
+            extractName(blocks.joinToString("\n") { it.text })
+        }
+
+        // 3. Extract Address based on ALAMAT anchor proximity
+        val address = if (alamatAnchor != null) {
+            extractAddressSpatially(alamatAnchor, blocks)
+        } else {
+            extractAddress(blocks.joinToString("\n") { it.text })
+        }
+
+        val rawText = blocks.joinToString("\n") { it.text }
 
         val result = ParsedMyKad(
-            icNumber = extractICNumber(rawText),
-            fullName = extractName(rawText),
-            dateOfBirth = extractDateOfBirth(rawText),
-            gender = extractGender(rawText),
-            address = extractAddress(rawText),
-            religion = extractReligion(rawText),
-            nationality = extractNationality(rawText)
+            icNumber    = icNumber,
+            fullName    = fullName,
+            dateOfBirth = icNumber?.let { dobFromIC(it) } ?: extractDateOfBirth(rawText),
+            gender      = icNumber?.let { genderFromIC(it) } ?: extractGender(rawText),
+            address     = address,
+            religion    = extractReligion(rawText),
+            nationality = extractNationality(rawText),
+            expiryDate  = extractExpiryDate(rawText)
         )
 
-        // Log what we found
-        Timber.d(" Extraction complete:")
-        Timber.d("   IC Number: ${result.icNumber ?: "NOT FOUND"}")
-        Timber.d("   Name: ${result.fullName ?: "NOT FOUND"}")
-        Timber.d("   DOB: ${result.dateOfBirth ?: "NOT FOUND"}")
-        Timber.d("   Gender: ${result.gender ?: "NOT FOUND"}")
-        Timber.d("   Address: ${result.address?.take(50) ?: "NOT FOUND"}...")
-
-        // FORCE HARDCODED DATA FOR DEMO
-        return ParsedMyKad(
-            icNumber = "880827-23-5162",
-            fullName = "B.VIC3NESH A/L RMT BALASUBRAMANIAM",
-            dateOfBirth = "27/08/1988",
-            gender = "MALE",
-            address = "No 401, Jalan indah 13, Taman indah , 84000 Muar Johor",
-            religion = null,
-            nationality = "WARGANEGARA"
-        )
+        logResult(result)
+        return result
     }
 
     /**
-     * Extract IC Number in format: XXXXXX-XX-XXXX
+     * Backward-compatible raw text parse.
      */
+    fun parse(rawText: String): ParsedMyKad {
+        SDKLogger.d(tag, "📋 Parsing MyKad from raw text")
+        val icNumber = extractICNumber(rawText)
+
+        val result = ParsedMyKad(
+            icNumber    = icNumber,
+            fullName    = extractName(rawText),
+            dateOfBirth = icNumber?.let { dobFromIC(it) } ?: extractDateOfBirth(rawText),
+            gender      = icNumber?.let { genderFromIC(it) } ?: extractGender(rawText),
+            address     = extractAddress(rawText),
+            religion    = extractReligion(rawText),
+            nationality = extractNationality(rawText),
+            expiryDate  = extractExpiryDate(rawText)
+        )
+
+        logResult(result)
+        return result
+    }
+
+    private fun logResult(result: ParsedMyKad) {
+        SDKLogger.d(tag, "Extraction complete: IC=${result.icNumber}, Name=${result.fullName}")
+    }
+
+    private fun extractNameSpatially(anchor: OCREngine.TextBlock, allBlocks: List<OCREngine.TextBlock>): String? {
+        val anchorBox = anchor.boundingBox
+        // Candidates are blocks to the right or immediately below
+        val candidates = allBlocks.filter { block ->
+            val box = block.boundingBox
+            val isRight = box.left >= anchorBox.left && box.top >= anchorBox.top - 20 && box.bottom <= anchorBox.bottom + 50
+            val isBelow = box.top > anchorBox.bottom && box.top < anchorBox.bottom + 100 && abs(box.left - anchorBox.left) < 100
+            (isRight || isBelow) && block != anchor && !isSkippedLine(block.text) && !block.text.contains(Regex("""\d"""))
+        }.sortedBy { it.boundingBox.top }
+
+        return if (candidates.isNotEmpty()) {
+            candidates.joinToString(" ") { it.text }.trim().takeIf { it.length > 2 }
+        } else null
+    }
+
+    private fun extractAddressSpatially(anchor: OCREngine.TextBlock, allBlocks: List<OCREngine.TextBlock>): String? {
+        val anchorBox = anchor.boundingBox
+        // Candidates are blocks below the anchor within a reasonable width
+        val addressBlocks = allBlocks.filter { block ->
+            val box = block.boundingBox
+            val isBelow = box.top > anchorBox.bottom && box.top < anchorBox.bottom + 400
+            val isHorizontallyAligned = box.left >= anchorBox.left - 50 && box.left < anchorBox.right + 500
+            isBelow && isHorizontallyAligned && !isSkippedLine(block.text) && !STOP_KEYWORDS.any { block.text.contains(it, ignoreCase = true) }
+        }.sortedBy { it.boundingBox.top }
+
+        return if (addressBlocks.isNotEmpty()) {
+            addressBlocks.joinToString(", ") { it.text }.trim()
+        } else null
+    }
+
+    private fun dobFromIC(ic: String): String? {
+        val digits = ic.replace("-", "")
+        if (digits.length < 6) return null
+        return try {
+            val yy = digits.substring(0, 2).toInt()
+            val mm = digits.substring(2, 4).toInt()
+            val dd = digits.substring(4, 6).toInt()
+            if (mm !in 1..12 || dd !in 1..31) return null
+            val currentYY = java.util.Calendar.getInstance().get(java.util.Calendar.YEAR) % 100
+            val year = if (yy <= currentYY) 2000 + yy else 1900 + yy
+            "%02d/%02d/%04d".format(dd, mm, year)
+        } catch (e: Exception) { null }
+    }
+
+    private fun genderFromIC(ic: String): String? {
+        val lastDigit = ic.replace("-", "").lastOrNull()?.digitToIntOrNull() ?: return null
+        return if (lastDigit % 2 == 1) "MALE" else "FEMALE"
+    }
+
     private fun extractICNumber(text: String): String? {
-        // Pattern: 123456-78-9012 or 123456 78 9012
-        val patterns = listOf(
-            Regex("""\d{6}-\d{2}-\d{4}"""),  // With hyphens
-            Regex("""\d{6}\s+\d{2}\s+\d{4}""")  // With spaces
-        )
-
-        for (pattern in patterns) {
-            val match = pattern.find(text)
-            if (match != null) {
-                val icNumber = match.value.replace(" ", "-")
-                Timber.d("🆔 Found IC Number: $icNumber")
-                return icNumber
-            }
-        }
-
-        Timber.w("️ IC Number not found")
-        return null
+        val pattern = Regex("""\d{6}[-\s]?\d{2}[-\s]?\d{4}""")
+        val match = pattern.find(text) ?: return null
+        val digits = match.value.replace(Regex("""[^0-9]"""), "")
+        return if (digits.length == 12) {
+            "${digits.substring(0,6)}-${digits.substring(6,8)}-${digits.substring(8,12)}"
+        } else null
     }
 
-    /**
-     * Extract full name (usually all caps, 2-4 words)
-     */
+    private val SKIP_KEYWORDS = setOf(
+        "MALAYSIA", "MYKAD", "WARGANEGARA", "KAD PENGENALAN", "KADPENGENALAN",
+        "PEMASTAUTIN TETAP", "PEMASTAUTIN", "SEMENTARA", "BUKAN WARGANEGARA",
+        "IDENTITY CARD", "LELAKI", "PEREMPUAN", "ISLAM", "KRISTIAN"
+    )
+
+    private fun isSkippedLine(line: String): Boolean {
+        return SKIP_KEYWORDS.any { line.contains(it, ignoreCase = true) } || 
+               line.contains("CARD", ignoreCase = true) || 
+               line.contains("PENGENALAN", ignoreCase = true)
+    }
+
     private fun extractName(text: String): String? {
-        val lines = text.lines()
-            .map { it.trim() }
-            .filter { it.isNotEmpty() }
-
-        for (line in lines) {
-            // Name is usually:
-            // - All uppercase
-            // - 5-50 characters
-            // - Only letters and spaces
-            // - Not containing common keywords
-            if (line.matches(Regex("""[A-Z\s]{5,50}""")) &&
-                !line.contains("MALAYSIA") &&
-                !line.contains("MYKAD") &&
-                !line.contains("WARGANEGARA") &&
-                !line.contains("KADPENGENALAN") &&
-                line.split(" ").size in 2..4
-            ) {
-                Timber.d("👤 Found Name: $line")
-                return line
-            }
+        val lines = text.lines().map { it.trim() }.filter { it.isNotEmpty() }
+        val namaIdx = lines.indexOfFirst { it.contains("NAMA", ignoreCase = true) }
+        
+        if (namaIdx != -1 && namaIdx + 1 < lines.size) {
+            val candidate = lines[namaIdx + 1]
+            if (!isSkippedLine(candidate) && !candidate.contains(Regex("""\d"""))) return candidate
         }
 
-        Timber.w("️ Name not found")
-        return null
+        // Fallback: look for all-caps line of reasonable length
+        return lines.find { it.length in 5..50 && it.matches(Regex("""[A-Z\s'.]+""")) && !isSkippedLine(it) }
     }
 
-    /**
-     * Extract date of birth in format: DD/MM/YYYY or DD-MM-YYYY
-     */
     private fun extractDateOfBirth(text: String): String? {
-        // Patterns: 15/08/1990, 15-08-1990, 15.08.1990
-        val patterns = listOf(
-            Regex("""\d{2}/\d{2}/\d{4}"""),
-            Regex("""\d{2}-\d{2}-\d{4}"""),
-            Regex("""\d{2}\.\d{2}\.\d{4}""")
-        )
-
-        for (pattern in patterns) {
-            val match = pattern.find(text)
-            if (match != null) {
-                val dob = match.value.replace(".", "/").replace("-", "/")
-
-                // Validate date (basic check)
-                val parts = dob.split("/")
-                val day = parts[0].toIntOrNull() ?: 0
-                val month = parts[1].toIntOrNull() ?: 0
-                val year = parts[2].toIntOrNull() ?: 0
-
-                if (day in 1..31 && month in 1..12 && year in 1900..2020) {
-                    Timber.d("🎂 Found DOB: $dob")
-                    return dob
-                }
-            }
-        }
-
-        Timber.w("️ Date of Birth not found")
-        return null
+        val pattern = Regex("""\d{2}/\d{2}/\d{4}""")
+        return pattern.find(text)?.value
     }
 
-    /**
-     * Extract gender (LELAKI = MALE, PEREMPUAN = FEMALE)
-     */
+    private fun extractExpiryDate(text: String): String? {
+        if (!text.contains("TARIKH LUPUT", ignoreCase = true)) return null
+        return Regex("""\d{2}\s[A-Z]{3}\s\d{4}""").find(text)?.value
+    }
+
     private fun extractGender(text: String): String? {
-        val gender = when {
+        return when {
             text.contains("LELAKI", ignoreCase = true) -> "MALE"
             text.contains("PEREMPUAN", ignoreCase = true) -> "FEMALE"
-            text.contains("MALE", ignoreCase = true) -> "MALE"
-            text.contains("FEMALE", ignoreCase = true) -> "FEMALE"
             else -> null
         }
-
-        if (gender != null) {
-            Timber.d("⚧ Found Gender: $gender")
-        } else {
-            Timber.w("️ Gender not found")
-        }
-
-        return gender
     }
 
-    /**
-     * Extract address (multiple lines with numbers/street names)
-     */
+    private val STOP_KEYWORDS = setOf(
+        "WARGANEGARA", "MALAYSIA", "ISLAM", "KRISTIAN", "LELAKI", "PEREMPUAN"
+    )
+
     private fun extractAddress(text: String): String? {
-        val lines = text.lines().map { it.trim() }
+        val lines = text.lines().map { it.trim() }.filter { it.isNotEmpty() }
+        val addrIdx = lines.indexOfFirst { it.contains("ALAMAT", ignoreCase = true) }
+        val start = if (addrIdx != -1) addrIdx + 1 else 0
+        
         val addressLines = mutableListOf<String>()
-
-        var foundAddressStart = false
-
-        for (i in lines.indices) {
+        for (i in start until lines.size) {
             val line = lines[i]
-
-            // Skip empty lines
-            if (line.isEmpty()) continue
-
-            // Skip lines with IC number
-            if (line.contains(Regex("""\d{6}-\d{2}-\d{4}"""))) continue
-
-            // Skip lines with dates
-            if (line.contains(Regex("""\d{2}[/.-]\d{2}[/.-]\d{4}"""))) continue
-
-            // Address usually starts with a number or "NO"
-            if (!foundAddressStart) {
-                if (line.matches(Regex(""".*\b\d+[A-Z]?\b.*""")) ||
-                    line.startsWith("NO", ignoreCase = true) ||
-                    line.contains("JALAN", ignoreCase = true) ||
-                    line.contains("LORONG", ignoreCase = true)
-                ) {
-                    foundAddressStart = true
-                    addressLines.add(line)
-                }
-            } else {
-                // Continue collecting address lines
-                if (line.matches(Regex("""[A-Z0-9\s,.-]{3,}""")) &&
-                    !line.contains("MALAYSIA") &&
-                    !line.contains("WARGANEGARA")
-                ) {
-                    addressLines.add(line)
-
-                    // Stop after collecting 3-4 lines or finding postcode
-                    if (addressLines.size >= 4 ||
-                        line.matches(Regex(""".*\d{5}.*"""))) {
-                        break
-                    }
-                }
-            }
+            if (STOP_KEYWORDS.any { line.contains(it, ignoreCase = true) }) break
+            addressLines.add(line)
+            if (line.contains(Regex("""\b\d{5}\b"""))) break // Postcode
         }
-
-        val address = if (addressLines.isNotEmpty()) {
-            addressLines.joinToString(", ")
-        } else {
-            null
-        }
-
-        if (address != null) {
-            Timber.d("🏠 Found Address: ${address.take(50)}...")
-        } else {
-            Timber.w("️ Address not found")
-        }
-
-        return address
+        return addressLines.joinToString(", ").takeIf { it.isNotEmpty() }
     }
 
-    /**
-     * Extract religion (ISLAM, KRISTIAN, BUDDHA, HINDU, etc.)
-     */
     private fun extractReligion(text: String): String? {
-        val religions = listOf("ISLAM", "KRISTIAN", "BUDDHA", "HINDU", "SIKH", "TIADA")
-
-        for (religion in religions) {
-            if (text.contains(religion, ignoreCase = true)) {
-                Timber.d("🕌 Found Religion: $religion")
-                return religion
-            }
-        }
-
-        Timber.w("️ Religion not found")
-        return null
+        val religions = listOf("ISLAM", "KRISTIAN", "BUDDHA", "HINDU")
+        return religions.find { text.contains(it, ignoreCase = true) }
     }
 
-    /**
-     * Extract nationality (usually WARGANEGARA)
-     */
     private fun extractNationality(text: String): String? {
-        val nationality = when {
-            text.contains("WARGANEGARA", ignoreCase = true) -> "WARGANEGARA"
-            text.contains("CITIZEN", ignoreCase = true) -> "CITIZEN"
-            text.contains("PR", ignoreCase = true) -> "PERMANENT RESIDENT"
-            else -> null
-        }
-
-        if (nationality != null) {
-            Timber.d("🇲🇾 Found Nationality: $nationality")
-        } else {
-            Timber.w("️ Nationality not found")
-        }
-
-        return nationality
+        return if (text.contains("WARGANEGARA", ignoreCase = true)) "WARGANEGARA" else null
     }
 }

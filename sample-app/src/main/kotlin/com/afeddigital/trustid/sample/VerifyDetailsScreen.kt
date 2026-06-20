@@ -17,6 +17,8 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.border
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -65,15 +67,15 @@ import com.afeddigital.trustid.core.Passport
 import com.afeddigital.trustid.core.Gender
 
 // ── Colour tokens ─────────────────────────────────────────────────────────────
-private val BgLight       = Color(0xFFF0F4F4)
-private val Teal          = Color(0xFF0D6E6E)
-private val FieldBorder   = Color(0xFFD4DCDC)
-private val FieldBg       = Color(0xFFFFFFFF)
-private val LabelGray     = Color(0xFF7A9090)
-private val TextDark      = Color(0xFF0A2020)
-private val SubtleGray    = Color(0xFF8AACAC)
-private val GreenCheck    = Color(0xFF1B9E6E)
-private val ProgressTrack = Color(0xFFD0E4E4)
+private val BgDark        = Color(0xFF121212)
+private val AccentLime    = Color(0xFFE5FF60)
+private val FieldBorder   = Color.White.copy(alpha = 0.08f)
+private val FieldBg       = Color(0xFF1E1E1E)
+private val LabelGray     = Color.Gray
+private val TextLight     = Color.White
+private val SubtleGray    = Color.Gray
+private val GreenCheck    = Color(0xFF00C853)
+private val ProgressTrack = Color.White.copy(alpha = 0.15f)
 
 // ── Helper — pull common OCR fields out of any Document subclass ──────────────
 private data class EditableFields(
@@ -136,7 +138,7 @@ fun VerifyDetailsScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(BgLight)
+            .background(BgDark)
     ) {
         // ── Scrollable content ────────────────────────────────────────────────
         Column(
@@ -147,71 +149,84 @@ fun VerifyDetailsScreen(
                 .padding(bottom = 120.dp)
         ) {
 
+            // ── Segmented Top Progress Indicators ──
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 24.dp, vertical = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(3.dp)
+                        .background(AccentLime, RoundedCornerShape(1.5.dp))
+                )
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(3.dp)
+                        .background(AccentLime, RoundedCornerShape(1.5.dp))
+                )
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(3.dp)
+                        .background(Color.White.copy(alpha = 0.2f), RoundedCornerShape(1.5.dp))
+                )
+            }
+
             // ── Top Bar ───────────────────────────────────────────────────────
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(BgLight)
-                    .padding(horizontal = 8.dp, vertical = 12.dp),
+                    .padding(horizontal = 8.dp, vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 IconButton(onClick = onBack) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = Teal)
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = Color.White)
                 }
                 Spacer(modifier = Modifier.weight(1f))
                 Text(
                     "Verify Details",
                     fontWeight = FontWeight.Bold,
-                    fontSize = 18.sp,
-                    color = TextDark
+                    fontSize = 17.sp,
+                    color = Color.White
                 )
                 Spacer(modifier = Modifier.weight(1f))
                 Spacer(modifier = Modifier.width(48.dp))
             }
 
-            // ── Step Progress ─────────────────────────────────────────────────
-            Column(
+            Spacer(modifier = Modifier.height(8.dp))
+
+            // ── Progress Info Row ──
+            Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 20.dp)
+                    .padding(horizontal = 24.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column {
-                        Text(
-                            "STEP 2 OF 3",
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = Teal,
-                            letterSpacing = 1.2.sp
-                        )
-                        Text(
-                            "Verification Progress",
-                            fontSize = 14.sp,
-                            color = TextDark,
-                            fontWeight = FontWeight.Medium
-                        )
-                    }
+                Column {
                     Text(
-                        "${(animatedProgress * 100).toInt()}%",
-                        fontSize = 16.sp,
+                        "STEP 2 OF 3",
+                        fontSize = 11.sp,
                         fontWeight = FontWeight.Bold,
-                        color = Teal
+                        color = AccentLime,
+                        letterSpacing = 1.2.sp
+                    )
+                    Text(
+                        "Confirm Captured Details",
+                        fontSize = 14.sp,
+                        color = Color.White,
+                        fontWeight = FontWeight.Medium
                     )
                 }
-                Spacer(modifier = Modifier.height(8.dp))
-                LinearProgressIndicator(
-                    progress = { animatedProgress },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(6.dp)
-                        .clip(RoundedCornerShape(3.dp)),
-                    color = Teal,
-                    trackColor = ProgressTrack,
-                    strokeCap = StrokeCap.Round
+                Text(
+                    "66%",
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = AccentLime
                 )
             }
 
@@ -219,65 +234,97 @@ fun VerifyDetailsScreen(
 
             // ── Subtitle ──────────────────────────────────────────────────────
             Text(
-                "Please ensure the information below matches your MyKad exactly. Correct any errors if found.",
-                modifier = Modifier.padding(horizontal = 20.dp),
+                "Please verify that the auto-extracted information below matches your official identity card exactly. Tap on any field to make edits.",
+                modifier = Modifier.padding(horizontal = 24.dp),
                 fontSize = 13.sp,
-                color = SubtleGray,
+                color = Color.Gray,
                 lineHeight = 20.sp
             )
 
             Spacer(modifier = Modifier.height(20.dp))
 
-            // ── Captured Image ────────────────────────────────────────────────
-            Column(modifier = Modifier.padding(horizontal = 20.dp)) {
+            // ── Side-by-Side Review Images ──
+            Column(modifier = Modifier.padding(horizontal = 24.dp)) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        "Captured ${document.type.name} Image",
+                        "Captured Document Photos",
                         fontWeight = FontWeight.Bold,
                         fontSize = 15.sp,
-                        color = TextDark
+                        color = Color.White
                     )
                     TextButton(onClick = onRetake) {
-                        Icon(Icons.Default.Refresh, contentDescription = null, tint = Teal, modifier = Modifier.size(14.dp))
+                        Icon(Icons.Default.Refresh, contentDescription = null, tint = AccentLime, modifier = Modifier.size(14.dp))
                         Spacer(modifier = Modifier.width(4.dp))
-                        Text("Retake", color = Teal, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                        Text("Retake", color = AccentLime, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                     }
                 }
 
                 Spacer(modifier = Modifier.height(8.dp))
 
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(200.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(Color(0xFF122828)),
-                    contentAlignment = Alignment.Center
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    if (capturedImage != null) {
-                        // ── Real captured bitmap ──────────────────────────────
-                        Image(
-                            bitmap = capturedImage.asImageBitmap(),
-                            contentDescription = "Captured document",
-                            contentScale = ContentScale.Fit,    // Fit keeps full card visible
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .padding(8.dp)
-                        )
-                    } else {
-                        // Fallback placeholder (only shown if bitmap missing)
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text("🪪", fontSize = 40.sp)
-                            Spacer(modifier = Modifier.height(8.dp))
-                            Text(
-                                "${document.type.name} image captured",
-                                color = Color.White.copy(alpha = 0.5f),
-                                fontSize = 12.sp
+                    // Front Photo
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(110.dp)
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(Color(0xFF1E1E1E))
+                            .border(BorderStroke(1.dp, Color.White.copy(alpha = 0.05f)), RoundedCornerShape(8.dp)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        val front = document.frontImage ?: capturedImage
+                        if (front != null) {
+                            Image(
+                                bitmap = front.asImageBitmap(),
+                                contentDescription = "Front Image",
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.fillMaxSize()
                             )
+                            Box(
+                                modifier = Modifier
+                                    .align(Alignment.BottomStart)
+                                    .background(Color.Black.copy(alpha = 0.6f))
+                                    .padding(horizontal = 6.dp, vertical = 2.dp)
+                            ) {
+                                Text("FRONT", color = Color.White, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                            }
+                        } else {
+                            Text("Missing Front", color = Color.Gray, fontSize = 11.sp)
+                        }
+                    }
+
+                    // Back Photo (if applicable)
+                    if (document.backImage != null) {
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(110.dp)
+                                .clip(RoundedCornerShape(8.dp))
+                                .background(Color(0xFF1E1E1E))
+                                .border(BorderStroke(1.dp, Color.White.copy(alpha = 0.05f)), RoundedCornerShape(8.dp)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Image(
+                                bitmap = document.backImage!!.asImageBitmap(),
+                                contentDescription = "Back Image",
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.fillMaxSize()
+                            )
+                            Box(
+                                modifier = Modifier
+                                    .align(Alignment.BottomStart)
+                                    .background(Color.Black.copy(alpha = 0.6f))
+                                    .padding(horizontal = 6.dp, vertical = 2.dp)
+                            ) {
+                                Text("BACK", color = Color.White, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                            }
                         }
                     }
                 }
@@ -286,18 +333,14 @@ fun VerifyDetailsScreen(
             Spacer(modifier = Modifier.height(24.dp))
 
             // ── Extracted Information ─────────────────────────────────────────
-            Column(modifier = Modifier.padding(horizontal = 20.dp)) {
+            Column(modifier = Modifier.padding(horizontal = 24.dp)) {
 
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("≡", fontSize = 18.sp, color = Teal)
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text("✏", fontSize = 14.sp, color = Teal)
-                    Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         "Extracted Information",
                         fontWeight = FontWeight.Bold,
                         fontSize = 16.sp,
-                        color = TextDark
+                        color = Color.White
                     )
                 }
 
@@ -335,7 +378,7 @@ fun VerifyDetailsScreen(
                             label = "DATE OF BIRTH",
                             value = dateOfBirth,
                             onValueChange = { dateOfBirth = it },
-                            verified = false
+                            verified = dateOfBirth.isNotBlank()
                         )
                     }
                     if (document is MyKad || document is Passport) {
@@ -344,7 +387,7 @@ fun VerifyDetailsScreen(
                                 label = "GENDER",
                                 value = gender,
                                 onValueChange = { gender = it },
-                                verified = false
+                                verified = gender.isNotBlank()
                             )
                         }
                     }
@@ -356,9 +399,9 @@ fun VerifyDetailsScreen(
                         label = "ADDRESS",
                         value = address,
                         onValueChange = { address = it },
-                        verified = false,
-                        minLines = 3,
-                        maxLines = 5,
+                        verified = address.isNotBlank(),
+                        minLines = 2,
+                        maxLines = 4,
                         showInfoIcon = true
                     )
                 }
@@ -368,32 +411,37 @@ fun VerifyDetailsScreen(
 
             // ── Legal notice ──────────────────────────────────────────────────
             Column(
-                modifier = Modifier.padding(horizontal = 20.dp),
+                modifier = Modifier.padding(horizontal = 24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
                     "By clicking confirm, you certify that the information provided above is accurate and matches your official identity document.",
                     fontSize = 11.sp,
-                    color = SubtleGray,
+                    color = Color.Gray,
                     textAlign = TextAlign.Center,
                     lineHeight = 16.sp
                 )
-                Spacer(modifier = Modifier.height(10.dp))
+                Spacer(modifier = Modifier.height(12.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("🔒", fontSize = 11.sp)
-                    Spacer(modifier = Modifier.width(4.dp))
+                    Icon(
+                        imageVector = Icons.Default.CheckCircle,
+                        contentDescription = null,
+                        tint = Color.Gray,
+                        modifier = Modifier.size(12.dp)
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
                     Text(
-                        "END-TO-END ENCRYPTED",
-                        fontSize = 11.sp,
+                        "END-TO-END ENCRYPTED SECURE CONNECTION",
+                        fontSize = 10.sp,
                         fontWeight = FontWeight.Bold,
-                        color = SubtleGray,
+                        color = Color.Gray,
                         letterSpacing = 1.sp
                     )
                 }
             }
         }
 
-        // ── Sticky CTA — sits above navigation bar ────────────────────────────
+        // ── Sticky CTA — Lime Yellow Button ────────────────────────────
         Button(
             onClick = {
                 val edited = EditableFields(fullName, icNumber, dateOfBirth, gender, address, "")
@@ -402,20 +450,21 @@ fun VerifyDetailsScreen(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth()
-                .navigationBarsPadding()          // respects gesture / 3-button nav bar
-                .padding(horizontal = 20.dp, vertical = 16.dp)
-                .height(56.dp),
-            shape = RoundedCornerShape(14.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = Teal)
+                .navigationBarsPadding()
+                .padding(horizontal = 24.dp, vertical = 16.dp)
+                .height(52.dp),
+            shape = RoundedCornerShape(12.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = AccentLime,
+                contentColor = Color.Black
+            )
         ) {
             Text(
-                "Confirm & Proceed",
-                fontSize = 16.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = Color.White
+                "Confirm & Continue",
+                fontSize = 15.sp,
+                fontWeight = FontWeight.Bold,
+                color = Color.Black
             )
-            Spacer(modifier = Modifier.width(8.dp))
-            Text("→", fontSize = 18.sp, color = Color.White)
         }
     }
 }
@@ -449,12 +498,12 @@ private fun VerifyField(
             maxLines = maxLines,
             shape = RoundedCornerShape(10.dp),
             colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor    = Teal,
+                focusedBorderColor    = AccentLime,
                 unfocusedBorderColor  = FieldBorder,
                 focusedContainerColor    = FieldBg,
                 unfocusedContainerColor  = FieldBg,
-                focusedTextColor   = TextDark,
-                unfocusedTextColor = TextDark
+                focusedTextColor   = TextLight,
+                unfocusedTextColor = TextLight
             ),
             trailingIcon = {
                 when {
@@ -462,7 +511,7 @@ private fun VerifyField(
                     showInfoIcon -> Icon(Icons.Default.Info, contentDescription = "Info", tint = SubtleGray, modifier = Modifier.size(18.dp))
                 }
             },
-            textStyle = TextStyle(fontSize = 15.sp, color = TextDark)
+            textStyle = TextStyle(fontSize = 15.sp, color = TextLight)
         )
     }
 }

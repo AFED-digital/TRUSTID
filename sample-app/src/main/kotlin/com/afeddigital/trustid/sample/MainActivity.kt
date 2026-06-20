@@ -48,6 +48,9 @@ import com.afeddigital.trustid.core.Document
 import com.afeddigital.trustid.ml.DocumentDetector
 import com.afeddigital.trustid.ml.OCREngine
 import com.afeddigital.trustid.ml.QualityChecker
+import com.afeddigital.trustid.ml.face.FaceEmbeddingExtractor
+import com.afeddigital.trustid.ml.face.FaceMatcher
+import com.afeddigital.trustid.ml.face.MyKadFaceExtractor
 import timber.log.Timber
 
 // ── Navigation state machine ──────────────────────────────────────────────────
@@ -55,6 +58,7 @@ import timber.log.Timber
 private sealed class Screen {
     object Splash : Screen()
     object Home : Screen()
+    object GetReady : Screen()
     object Scan : Screen()
     data class Verify(val document: Document, val capturedImage: Bitmap? = null) : Screen()
     data class Selfie(val document: Document) : Screen()
@@ -132,7 +136,15 @@ class MainActivity : ComponentActivity() {
             // ── 1. Home ───────────────────────────────────────────────────────
             is Screen.Home -> {
                 VerificationHomeScreen(
-                    onStartVerification = { checkPermissionAndScan() }
+                    onStartVerification = { navigateTo(Screen.GetReady) }
+                )
+            }
+
+            // ── 1.5 Get Ready Guidelines ──────────────────────────────────────
+            is Screen.GetReady -> {
+                GetReadyScreen(
+                    onStartScan = { checkPermissionAndScan() },
+                    onBack = { navigateTo(Screen.Home) }
                 )
             }
 
@@ -145,7 +157,8 @@ class MainActivity : ComponentActivity() {
                     ScanViewModel(
                         detector       = DocumentDetector(context),
                         qualityChecker = QualityChecker(),
-                        ocrEngine      = OCREngine()  // ← NEW: OCR text extraction
+                        ocrEngine      = OCREngine(),
+                        context        = context
                     )
                 }
 
@@ -183,12 +196,16 @@ class MainActivity : ComponentActivity() {
             is Screen.Selfie -> {
                 val context = LocalContext.current
 
-                // ── FIXED: FaceMatchViewModel constructor ──
                 val faceMatchViewModel = remember(context, s.document) {
-                    com.afeddigital.trustid.sample.FaceMatchViewModel(
-                        faceMatcher = com.afeddigital.trustid.ml.FaceMatcher(context)
+                    FaceMatchViewModel(
+                        faceMatcher = FaceMatcher(
+                            faceEmbeddingExtractor = FaceEmbeddingExtractor(context),
+                            myKadFaceExtractor     = MyKadFaceExtractor()
+                        )
                     ).apply {
-                        setIdFaceImage(s.document.frontImage)
+                        // Use faceImage (full overlay crop containing the ID photo)
+                        // not frontImage (display crop that may clip the face region)
+                        setIdFaceImage(s.document.faceImage ?: s.document.frontImage)
                     }
                 }
 

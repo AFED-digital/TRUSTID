@@ -1,0 +1,20 @@
+{
+  "skills": {
+    "paths": [
+      "./.claude/skills"
+    ]
+  },
+  "agents": {
+    "trustid-android-agent": {
+      "description": "Expert in Android SDK development, OCR processing, and eKYC systems implementation.",
+      "skills": [
+        "android-debugging",
+        "android-architecture",
+        "sdk-design",
+        "ocr-processing",
+        "ekyc-flow",
+        "system-design-mobile"
+      ]
+    }
+  }
+}

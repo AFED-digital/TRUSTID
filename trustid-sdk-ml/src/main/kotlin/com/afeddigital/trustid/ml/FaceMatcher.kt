@@ -6,8 +6,9 @@ import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.face.Face
 import com.google.mlkit.vision.face.FaceDetection
 import com.google.mlkit.vision.face.FaceDetectorOptions
+import com.afeddigital.trustid.core.SDKLogger
+import com.afeddigital.trustid.core.sdkTag
 import kotlinx.coroutines.tasks.await
-import timber.log.Timber
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sqrt
@@ -34,6 +35,7 @@ data class FaceMatchResult(
  * FaceNet / ArcFace model. The upgrade point is clearly marked below.
  */
 class FaceMatcher(private val context: Context) {
+    private val tag = sdkTag()
 
     private val faceDetector = FaceDetection.getClient(
         FaceDetectorOptions.Builder()
@@ -52,7 +54,7 @@ class FaceMatcher(private val context: Context) {
      * @return FaceMatchResult with similarity score and match decision
      */
     suspend fun matchFaces(idPhoto: Bitmap, selfie: Bitmap): FaceMatchResult {
-        Timber.d("Starting face match (MOCKED FOR DEMO)")
+        SDKLogger.d(tag, "Starting face match (MOCKED FOR DEMO)")
 
         // FORCE HARDCODED DATA FOR DEMO
         return FaceMatchResult(
@@ -66,7 +68,7 @@ class FaceMatcher(private val context: Context) {
         val selfieFaces = detectFaces(selfie)
 
         if (idFaces.isEmpty()) {
-            Timber.w("No face detected in ID photo")
+            SDKLogger.w(tag, "No face detected in ID photo")
             return FaceMatchResult(
                 isMatch = false,
                 similarity = 0f,
@@ -75,7 +77,7 @@ class FaceMatcher(private val context: Context) {
         }
 
         if (selfieFaces.isEmpty()) {
-            Timber.w("No face detected in selfie")
+            SDKLogger.w(tag, "No face detected in selfie")
             return FaceMatchResult(
                 isMatch = false,
                 similarity = 0f,
@@ -87,7 +89,7 @@ class FaceMatcher(private val context: Context) {
         val idFace = idFaces.maxByOrNull { it.boundingBox.width() * it.boundingBox.height() }!!
         val selfieFace = selfieFaces.maxByOrNull { it.boundingBox.width() * it.boundingBox.height() }!!
 
-        Timber.d("ID face box: ${idFace.boundingBox}, Selfie face box: ${selfieFace.boundingBox}")
+        SDKLogger.d(tag, "ID face box: ${idFace.boundingBox}, Selfie face box: ${selfieFace.boundingBox}")
 
         // ── Step 2: Crop to face regions ─────────────────────────────────────────
         val idCrop = cropFaceRegion(idPhoto, idFace)
@@ -103,7 +105,7 @@ class FaceMatcher(private val context: Context) {
         //   val selfieEmbedding = faceNetModel.embed(selfieResized)
         //   val similarity      = cosineSimilarity(idEmbedding, selfieEmbedding)
         val similarity = histogramSimilarity(idResized, selfieResized)
-        Timber.d("Face similarity (Bhattacharyya): ${"%.4f".format(similarity)}")
+        SDKLogger.d(tag, "Face similarity (Bhattacharyya): ${"%.4f".format(similarity)}")
 
         // ── Step 6: Match decision ────────────────────────────────────────────────
         val isMatch = similarity >= MATCH_THRESHOLD
@@ -113,7 +115,7 @@ class FaceMatcher(private val context: Context) {
             "Face mismatch (similarity: ${"%.1f".format(similarity * 100)}%)"
         }
 
-        Timber.d(if (isMatch) "$message" else "$message")
+        SDKLogger.d(tag, if (isMatch) "$message" else "$message")
 
         return FaceMatchResult(
             isMatch = isMatch,
@@ -128,7 +130,7 @@ class FaceMatcher(private val context: Context) {
             val inputImage = InputImage.fromBitmap(bitmap, 0)
             faceDetector.process(inputImage).await()
         } catch (e: Exception) {
-            Timber.e(e, "Face detection failed")
+            SDKLogger.e(tag, "Face detection failed", e)
             emptyList()
         }
     }

@@ -1,29 +1,22 @@
 package com.afeddigital.trustid.sample
 
-import android.content.Context
 import android.graphics.Bitmap
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.afeddigital.trustid.ml.FaceMatcher
+import com.afeddigital.trustid.ml.face.FaceMatcher
+import com.afeddigital.trustid.ml.face.FaceMatchResult
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import timber.log.Timber
-
-/**
- * State for the face capture + matching screen
- */
-import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 
-/**
- * State for the face capture + matching screen
- */
 sealed class FaceMatchState {
     object Idle : FaceMatchState()
-    object Capturing : FaceMatchState()                   // camera live, waiting for selfie
-    object Processing : FaceMatchState()                  // running FaceMatcher
+    object Capturing : FaceMatchState()
+    object Processing : FaceMatchState()
     data class Success(
         val selfie: Bitmap,
         val similarity: Float,
@@ -31,7 +24,6 @@ sealed class FaceMatchState {
         val message: String
     ) : FaceMatchState()
     data class Error(val reason: String) : FaceMatchState()
-    // Add missing Detected state if needed, or stick to provided ones.
 }
 
 @HiltViewModel
@@ -41,21 +33,27 @@ class FaceMatchViewModel @Inject constructor(
 
     private var idFaceImage: Bitmap? = null
 
-    fun setIdFaceImage(bitmap: Bitmap?) {
-        this.idFaceImage = bitmap
-    }
-    
     private val _state = MutableStateFlow<FaceMatchState>(FaceMatchState.Capturing)
     val state: StateFlow<FaceMatchState> = _state.asStateFlow()
 
     private val _toastMessage = MutableStateFlow<String?>(null)
     val toastMessage: StateFlow<String?> = _toastMessage.asStateFlow()
 
+    init {
+        viewModelScope.launch {
+            faceMatcher.initialize()
+        }
+    }
+
+    fun setIdFaceImage(bitmap: Bitmap?) {
+        idFaceImage = bitmap
+    }
+
     fun clearToast() { _toastMessage.value = null }
 
     /**
      * Called when the user has captured a selfie.
-     * Runs face matching against the ID photo.
+     * Runs face matching against the ID photo extracted from the document.
      */
     fun onSelfieCaptured(selfie: Bitmap) {
         viewModelScope.launch {
@@ -65,7 +63,6 @@ class FaceMatchViewModel @Inject constructor(
             try {
                 val currentIdFace = idFaceImage
                 if (currentIdFace == null) {
-                    // No ID face — skip matching and treat as passed (OCR-only flow)
                     Timber.w("No ID face image available, skipping match")
                     _state.value = FaceMatchState.Success(
                         selfie = selfie,
@@ -78,25 +75,32 @@ class FaceMatchViewModel @Inject constructor(
                 }
 
                 val result = faceMatcher.matchFaces(
-                    idPhoto = currentIdFace,
-                    selfie  = selfie
+                    capturedFaces = listOf(selfie),
+                    myKadImage    = currentIdFace
                 )
 
-                Timber.d("Face match result: isMatch=${result.isMatch}, similarity=${result.similarity}")
-
-                _state.value = FaceMatchState.Success(
-                    selfie     = selfie,
-                    similarity = result.similarity,
-                    isMatch    = result.isMatch,
-                    message    = result.message
-                )
-
-                _toastMessage.value = if (result.isMatch) "Face matched!" else "Face mismatch"
+                when (result) {
+                    is FaceMatchResult.Success -> {
+                        Timber.d("Face match: confidence=${result.confidence}, isMatch=${result.isMatch()}")
+                        _state.value = FaceMatchState.Success(
+                            selfie     = selfie,
+                            similarity = result.confidence,
+                            isMatch    = result.isMatch(),
+                            message    = result.message
+                        )
+                        _toastMessage.value = if (result.isMatch()) "Face matched!" else "Face mismatch"
+                    }
+                    is FaceMatchResult.Failed -> {
+                        Timber.w("Face match failed: ${result.error}")
+                        _state.value = FaceMatchState.Error(result.error)
+                        _toastMessage.value = "Verification error"
+                    }
+                }
 
             } catch (e: Exception) {
                 Timber.e(e, "Face matching failed")
                 _state.value = FaceMatchState.Error("Face matching failed: ${e.message}")
-                _toastMessage.value = "️ Verification error"
+                _toastMessage.value = "Verification error"
             }
         }
     }

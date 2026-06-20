@@ -46,13 +46,17 @@ import kotlinx.coroutines.launch
 import java.io.ByteArrayOutputStream
 import kotlin.math.*
 
-// FIXED: Use mutableFloatStateOf for Float values
-class FaceVerificationViewModel : ViewModel() {
-    private var _currentStep = mutableStateOf(FaceVerificationStep.CENTER)
-    val currentStep: State<FaceVerificationStep> = _currentStep
+import com.afeddigital.trustid.ml.face.LivenessDetector
+import com.afeddigital.trustid.ml.face.LivenessState
+import com.afeddigital.trustid.ml.face.LivenessChallenge
+import kotlinx.coroutines.flow.collectLatest
 
-    private var _facePosition = mutableStateOf(FacePosition())
-    val facePosition: State<FacePosition> = _facePosition
+class FaceVerificationViewModel : ViewModel() {
+    
+    val livenessDetector = LivenessDetector()
+
+    private var _livenessState = mutableStateOf<LivenessState>(LivenessState.Idle)
+    val livenessState: State<LivenessState> = _livenessState
 
     private var _isProcessing = mutableStateOf(false)
     val isProcessing: State<Boolean> = _isProcessing
@@ -63,103 +67,47 @@ class FaceVerificationViewModel : ViewModel() {
     private var _instructionText = mutableStateOf("Position your face in the center")
     val instructionText: State<String> = _instructionText
 
-    // FIXED: Use mutableFloatStateOf instead of mutableStateOf for Float
     private var _progress = mutableFloatStateOf(0f)
     val progress: State<Float> = _progress
-
-    private var stableFrameCount = 0
-    private val requiredStableFrames = 10
 
     private var imageCapture: ImageCapture? = null
     private var context: android.content.Context? = null
 
+    init {
+        // Start verification with a random sequence of 2 challenges
+        livenessDetector.startVerification()
+
+        viewModelScope.launch {
+            livenessDetector.state.collectLatest { state ->
+                _livenessState.value = state
+                updateInstructions(state)
+
+                when (state) {
+                    is LivenessState.ChallengePassed -> {
+                        // Capture image when a challenge is passed
+                        captureImageFromCamera { imageBytes ->
+                            if (imageBytes.isNotEmpty()) {
+                                _capturedImages.add(imageBytes)
+                            }
+                        }
+                    }
+                    is LivenessState.Success -> {
+                        // Verification complete
+                    }
+                    is LivenessState.Failed -> {
+                        // Restart on failure after delay
+                        delay(2000)
+                        livenessDetector.startVerification()
+                    }
+                    else -> {}
+                }
+            }
+        }
+    }
+
     fun setImageCapture(capture: ImageCapture, ctx: android.content.Context) {
         imageCapture = capture
         context = ctx
-    }
-
-    fun updateFacePosition(position: FacePosition) {
-        _facePosition.value = position
-        checkAutoCapture(position)
-    }
-
-    private fun checkAutoCapture(position: FacePosition) {
-        if (_isProcessing.value) return
-
-        val isWellPositioned = when (_currentStep.value) {
-            FaceVerificationStep.CENTER -> {
-                position.confidence > 0.8f &&
-                        abs(position.yaw) < 10f &&
-                        abs(position.pitch) < 10f &&
-                        isFaceInOval(position)
-            }
-            FaceVerificationStep.LEFT_TURN -> {
-                position.confidence > 0.7f &&
-                        position.yaw > 15f && position.yaw < 35f &&
-                        abs(position.pitch) < 15f &&
-                        isFaceInOval(position)
-            }
-            FaceVerificationStep.RIGHT_TURN -> {
-                position.confidence > 0.7f &&
-                        position.yaw < -15f && position.yaw > -35f &&
-                        abs(position.pitch) < 15f &&
-                        isFaceInOval(position)
-            }
-            FaceVerificationStep.COMPLETED -> false
-        }
-
-        if (isWellPositioned) {
-            stableFrameCount++
-            _progress.floatValue = minOf(1f, stableFrameCount / requiredStableFrames.toFloat())
-
-            if (stableFrameCount >= requiredStableFrames) {
-                performAutoCapture()
-            }
-        } else {
-            stableFrameCount = 0
-            _progress.floatValue = 0f
-        }
-
-        updateInstructions()
-    }
-
-    private fun isFaceInOval(position: FacePosition): Boolean {
-        val ovalCenterX = 0.5f
-        val ovalCenterY = 0.45f
-        val ovalRadiusX = 0.25f
-        val ovalRadiusY = 0.35f
-
-        val faceCenterX = position.x + position.width / 2
-        val faceCenterY = position.y + position.height / 2
-
-        val normalizedX = (faceCenterX - ovalCenterX) / ovalRadiusX
-        val normalizedY = (faceCenterY - ovalCenterY) / ovalRadiusY
-
-        return (normalizedX * normalizedX + normalizedY * normalizedY) <= 1f
-    }
-
-    private fun performAutoCapture() {
-        viewModelScope.launch {
-            _isProcessing.value = true
-            stableFrameCount = 0
-            _progress.floatValue = 0f
-
-            captureImageFromCamera { imageBytes ->
-                _capturedImages.add(imageBytes)
-
-                _currentStep.value = when (_currentStep.value) {
-                    FaceVerificationStep.CENTER -> FaceVerificationStep.LEFT_TURN
-                    FaceVerificationStep.LEFT_TURN -> FaceVerificationStep.RIGHT_TURN
-                    FaceVerificationStep.RIGHT_TURN -> FaceVerificationStep.COMPLETED
-                    FaceVerificationStep.COMPLETED -> FaceVerificationStep.COMPLETED
-                }
-
-                viewModelScope.launch {
-                    delay(500)
-                    _isProcessing.value = false
-                }
-            }
-        }
     }
 
     private fun captureImageFromCamera(onImageCaptured: (ByteArray) -> Unit) {
@@ -190,19 +138,32 @@ class FaceVerificationViewModel : ViewModel() {
         }
     }
 
-    private fun updateInstructions() {
-        _instructionText.value = when (_currentStep.value) {
-            FaceVerificationStep.CENTER -> {
-                if (_progress.floatValue > 0f) "Hold still..." else "Position your face in the center"
-            }
-            FaceVerificationStep.LEFT_TURN -> {
-                if (_progress.floatValue > 0f) "Hold still..." else "Turn your head slowly to the left"
-            }
-            FaceVerificationStep.RIGHT_TURN -> {
-                if (_progress.floatValue > 0f) "Hold still..." else "Turn your head slowly to the right"
-            }
-            FaceVerificationStep.COMPLETED -> "Verification completed!"
+    private fun updateInstructions(state: LivenessState) {
+        _instructionText.value = when (state) {
+            is LivenessState.Idle -> "Initializing..."
+            is LivenessState.SearchingForFace -> "Position your face in the center"
+            is LivenessState.ActiveChallenge -> state.challenge.instruction
+            is LivenessState.ChallengePassed -> "Great!"
+            is LivenessState.Success -> "Verification completed!"
+            is LivenessState.Failed -> state.reason
+            else -> ""
         }
+
+        _progress.floatValue = when (state) {
+            is LivenessState.ActiveChallenge -> {
+                // Approximate progress based on challenge index
+                state.challengeIndex.toFloat() / state.totalChallenges.toFloat()
+            }
+            is LivenessState.ChallengePassed -> 1f
+            is LivenessState.Success -> 1f
+            else -> 0f
+        }
+    }
+
+    override fun onCleared() {
+        super.onCleared()
+        // ML Kit FaceDetector does not require manual cleanup in latest versions, 
+        // but ImageAnalysis is managed by CameraX lifecycle.
     }
 }
 
