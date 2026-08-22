@@ -1,0 +1,44 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "🐛 Debug Sample App",
+      "type": "java",
+      "request": "attach",
+      "hostName": "localhost",
+      "port": 8700,
+      "preLaunchTask": "android-prepare-debug",
+      "projectName": "sample-app"
+    },
+    {
+      "name": "▶️ Run (Debug Build)",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "./gradlew :sample-app:installDebug && adb shell am start -n com.afeddigital.trustid.sample/.MainActivity",
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated"
+      }
+    },
+    {
+      "name": "▶️ Run (Release Build)",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "./gradlew :sample-app:assembleRelease && adb install -r sample-app/build/outputs/apk/release/sample-app-release.apk && adb shell am start -n com.afeddigital.trustid.sample/.MainActivity",
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated"
+      }
+    },
+    {
+      "name": "🔄 Rebuild & Run (Debug)",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "./gradlew clean :sample-app:installDebug && adb shell am start -n com.afeddigital.trustid.sample/.MainActivity",
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated"
+      }
+    }
+  ]
+}

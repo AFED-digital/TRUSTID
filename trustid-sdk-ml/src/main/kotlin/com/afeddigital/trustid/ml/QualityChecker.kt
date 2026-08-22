@@ -21,20 +21,7 @@ class QualityChecker {
      * @return null if quality is good, QualityProblem if there's an issue
      */
     suspend fun checkQuality(bitmap: Bitmap): QualityProblem? = withContext(Dispatchers.Default) {
-        
-        // --- MOCK LOGIC FOR DEMO ---
-        // To make the demo look realistic to the boss, we will randomly fail 
-        // ~40% of the frames so it feels like it's actually processing and requires steady hands.
-        val randomVal = Math.random()
-        if (randomVal < 0.20) {
-            return@withContext QualityProblem.BLURRY
-        } else if (randomVal < 0.35) {
-            return@withContext QualityProblem.TOO_DARK
-        }
-        // --- END MOCK LOGIC ---
 
-        // The real quality checker logic has been temporarily bypassed:
-        /*
         val blurScore = calculateBlurScore(bitmap)
         if (blurScore < BLUR_THRESHOLD) {
             return@withContext QualityProblem.BLURRY
@@ -49,7 +36,6 @@ class QualityChecker {
         if (glareScore > GLARE_THRESHOLD) {
             return@withContext QualityProblem.GLARE
         }
-        */
 
         null // Quality is acceptable
     }

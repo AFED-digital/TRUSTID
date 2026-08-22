@@ -171,7 +171,7 @@ fun GetReadyScreen(
                 )
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
-                    text = "End-to-end encrypted identity verification",
+                    text = "End-to-end encrypted verify identity",
                     color = Color.Gray,
                     fontSize = 11.sp
                 )

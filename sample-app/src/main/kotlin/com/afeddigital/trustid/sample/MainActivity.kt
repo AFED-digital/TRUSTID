@@ -136,16 +136,13 @@ class MainActivity : ComponentActivity() {
             // ── 1. Home ───────────────────────────────────────────────────────
             is Screen.Home -> {
                 VerificationHomeScreen(
-                    onStartVerification = { navigateTo(Screen.GetReady) }
+                    onStartVerification = { checkPermissionAndScan() }
                 )
             }
 
-            // ── 1.5 Get Ready Guidelines ──────────────────────────────────────
+            // ── 1.5 Get Ready Guidelines (Bypassed / Removed) ────────────────
             is Screen.GetReady -> {
-                GetReadyScreen(
-                    onStartScan = { checkPermissionAndScan() },
-                    onBack = { navigateTo(Screen.Home) }
-                )
+                // Unused
             }
 
             // ── 2. Scan (back camera, MyKad detection + OCR) ──────────────────

@@ -69,6 +69,7 @@ class ScanViewModel(
 
     private var consecutiveDetections = 0
     private var consecutiveGoodQuality = 0
+    private var consecutiveQualityFailures = 0
     private val isProcessing = AtomicBoolean(false)
     private var lastDetectedType: DocumentType? = null
 
@@ -114,6 +115,7 @@ class ScanViewModel(
         }
         consecutiveDetections = 0
         consecutiveGoodQuality = 0
+        consecutiveQualityFailures = 0
         lastDetectedType = null
         _validationProgress.value = 0f
         _state.value = ScanState.Searching
@@ -175,9 +177,16 @@ class ScanViewModel(
 
                         val qualityProblem = qualityChecker.checkQuality(croppedBitmap)
                         if (qualityProblem != null) {
-                            _state.value = ScanState.QualityWarning(qualityProblem)
-                            showToast("${qualityProblem.userMessage}")
+                            consecutiveQualityFailures++
+                            // Only show warning after multiple consecutive failures (debounce)
+                            if (consecutiveQualityFailures >= CONSECUTIVE_QUALITY_FAILURES_BEFORE_WARNING) {
+                                _state.value = ScanState.QualityWarning(qualityProblem)
+                                showToast("${qualityProblem.userMessage}")
+                            }
+                            // Don't reset consecutiveDetections — card is still there,
+                            // just the image quality is temporarily bad
                         } else {
+                            consecutiveQualityFailures = 0
                             consecutiveGoodQuality++
 
                             // ── VALIDATION PROGRESS: Only for good quality valid docs ─
@@ -203,6 +212,7 @@ class ScanViewModel(
                                 // before ScanState.Capturing propagates back to processFrame().
                                 consecutiveDetections = 0
                                 consecutiveGoodQuality = 0
+                                consecutiveQualityFailures = 0
                                 lastDetectedType = null
                                 showToast("Capturing...")
                                 capture(croppedBitmap, if (isBackScan) (parsedDocument?.type ?: _selectedDocType.value) else result.documentType, result.confidence)
@@ -723,6 +733,7 @@ class ScanViewModel(
         parsedDocument = null
         consecutiveDetections = 0
         consecutiveGoodQuality = 0
+        consecutiveQualityFailures = 0
         isProcessing.set(false)
         lastDetectedType = null
         _validationProgress.value = 0f
@@ -764,6 +775,9 @@ class ScanViewModel(
     companion object {
         private const val CONSECUTIVE_DETECTIONS_REQUIRED = 3
         private const val CONSECUTIVE_QUALITY_REQUIRED    = 1
+
+        // Only show quality warning after this many consecutive bad frames (prevents flicker)
+        private const val CONSECUTIVE_QUALITY_FAILURES_BEFORE_WARNING = 3
 
         // Minimum confidence for a non-UNKNOWN class — must clear DocumentDetector's
         // NON_UNKNOWN_THRESHOLD (0.10f) AND this check to count as a valid detection.

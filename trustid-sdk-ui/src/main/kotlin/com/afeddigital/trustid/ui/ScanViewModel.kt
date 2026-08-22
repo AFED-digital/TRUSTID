@@ -40,6 +40,7 @@ class ScanViewModel(
 
     private var detectionJob: Job? = null
     private var consecutiveDetections = 0
+    private var consecutiveQualityFailures = 0
     private var lastDetectedType: DocumentType? = null
     private var isProcessing = false
 
@@ -92,6 +93,7 @@ class ScanViewModel(
 
         Timber.d("Resetting detection state")
         consecutiveDetections = 0
+        consecutiveQualityFailures = 0
         lastDetectedType = null
         _state.value = ScanState.Searching
 
@@ -106,6 +108,7 @@ class ScanViewModel(
         detectionJob?.cancel()
         detectionJob = null
         consecutiveDetections = 0
+        consecutiveQualityFailures = 0
         lastDetectedType = null
     }
 
@@ -115,6 +118,7 @@ class ScanViewModel(
     fun reset() {
         isProcessing = false
         consecutiveDetections = 0
+        consecutiveQualityFailures = 0
         lastDetectedType = null
         _state.value = ScanState.Searching
         showToast("🔄 Ready to scan again")
@@ -124,8 +128,11 @@ class ScanViewModel(
      * Process a single camera frame
      */
     fun processFrame(bitmap: Bitmap) {
-        // Prevent flood of processing
-        if (isProcessing || _state.value !is ScanState.Searching) return
+        // Prevent flood of processing — only process during Searching or Detected states
+        if (isProcessing) return
+        val currentState = _state.value
+        if (currentState !is ScanState.Searching && currentState !is ScanState.Detected &&
+            currentState !is ScanState.QualityWarning) return
 
         viewModelScope.launch {
             withContext(Dispatchers.Default) {
@@ -144,9 +151,23 @@ class ScanViewModel(
                                 consecutiveDetections = 1
                                 lastDetectedType = result.documentType
 
-                                // 🆕 Show toast on first detection
-                                showToast(" ${result.documentType.name} detected!")
+                                showToast("${result.documentType.name} detected!")
                             }
+
+                            // 2. Check quality
+                            val problem = qualityChecker.checkQuality(bitmap)
+                            if (problem != null) {
+                                consecutiveQualityFailures++
+                                // Only show warning after multiple consecutive failures (debounce)
+                                if (consecutiveQualityFailures >= CONSECUTIVE_QUALITY_FAILURES_BEFORE_WARNING) {
+                                    Timber.d("Quality issue: ${problem.userMessage}")
+                                    _state.value = ScanState.QualityWarning(problem)
+                                    showToast("${problem.userMessage}")
+                                }
+                                return@withContext
+                            }
+
+                            consecutiveQualityFailures = 0
 
                             // Update UI state
                             _state.value = ScanState.Detected(
@@ -154,27 +175,19 @@ class ScanViewModel(
                                 confidence = result.confidence
                             )
 
-                            // 2. Check quality
-                            val problem = qualityChecker.checkQuality(bitmap)
-                            if (problem != null) {
-                                Timber.d("Quality issue: ${problem.userMessage}")
-                                showToast("️ ${problem.userMessage}")
-                                return@withContext
-                            }
-
                             // 3. Auto-capture after 3 consecutive good detections
-                            if (consecutiveDetections >= 3) {
-                                Timber.d(" Auto-capturing after $consecutiveDetections consecutive detections")
+                            if (consecutiveDetections >= CONSECUTIVE_DETECTIONS_REQUIRED) {
+                                Timber.d("Auto-capturing after $consecutiveDetections consecutive detections")
                                 showToast("📸 Capturing...")
                                 capture(result.documentType)
                             } else if (consecutiveDetections == 2) {
-                                // 🆕 Show "hold steady" on 2nd detection
                                 showToast("📱 Hold steady...")
                             }
                         }
 
                         is ScanResult.NoDocument -> {
                             consecutiveDetections = 0
+                            consecutiveQualityFailures = 0
                             lastDetectedType = null
                             _state.value = ScanState.Searching
                         }
@@ -399,5 +412,10 @@ class ScanViewModel(
         stopDetection()
         ocrEngine.close()
         Timber.d("ScanViewModel cleared")
+    }
+
+    companion object {
+        private const val CONSECUTIVE_DETECTIONS_REQUIRED = 3
+        private const val CONSECUTIVE_QUALITY_FAILURES_BEFORE_WARNING = 3
     }
 }

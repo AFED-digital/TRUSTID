@@ -1,0 +1,88 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "🔨 Build Debug APK",
+      "type": "shell",
+      "command": "./gradlew :sample-app:assembleDebug",
+      "group": "build",
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared",
+        "focus": false
+      }
+    },
+    {
+      "label": "🔨 Build Release APK",
+      "type": "shell",
+      "command": "./gradlew :sample-app:assembleRelease",
+      "group": "build",
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared",
+        "focus": false
+      }
+    },
+    {
+      "label": "📦 Build & Install Debug",
+      "type": "shell",
+      "command": "./gradlew :sample-app:installDebug",
+      "group": "build",
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared",
+        "focus": false
+      }
+    },
+    {
+      "label": "📦 Build & Install Release",
+      "type": "shell",
+      "command": [
+        "./gradlew :sample-app:assembleRelease &&",
+        "adb install -r sample-app/build/outputs/apk/release/sample-app-release.apk"
+      ],
+      "group": "build",
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared",
+        "focus": false
+      }
+    },
+    {
+      "label": "🧹 Clean Project",
+      "type": "shell",
+      "command": "./gradlew clean",
+      "group": "build",
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared",
+        "focus": false
+      }
+    },
+    {
+      "label": "android-prepare-debug",
+      "type": "shell",
+      "command": [
+        "./gradlew :sample-app:installDebug &&",
+        "adb shell am force-stop com.afeddigital.trustid.sample;",
+        "adb shell am start -D -n com.afeddigital.trustid.sample/.MainActivity &&",
+        "sleep 2 &&",
+        "PID=$(adb shell pidof com.afeddigital.trustid.sample) &&",
+        "echo \"App PID: $PID\" &&",
+        "adb forward tcp:8700 jdwp:$PID &&",
+        "echo 'JDWP forwarded to tcp:8700 — ready for debugger'"
+      ],
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared",
+        "focus": false
+      }
+    }
+  ]
+}

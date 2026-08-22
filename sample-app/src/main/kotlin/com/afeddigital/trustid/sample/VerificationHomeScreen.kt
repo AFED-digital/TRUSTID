@@ -77,7 +77,7 @@ fun VerificationHomeScreen(
         ) {
             // --- TITLE & DESCRIPTION ---
             Text(
-                text = "Identity Verification",
+                text = "Verify Identity",
                 style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.Bold,
                 color = darkTeal
